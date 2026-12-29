@@ -776,6 +776,10 @@ nav a:hover {
 		grid-template-columns: 1fr 1fr;
 	}
 
+	.custom-grid {
+		grid-template-columns: 1fr;
+	}
+
 	.options-grid {
 		grid-template-columns: 1fr;
 	}
