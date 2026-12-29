@@ -468,8 +468,7 @@ if (typeof document !== "undefined") {
 				timeZone: loc?.tz ?? "UTC",
 			});
 			$<HTMLButtonElement>("today-btn").disabled =
-				(!dateInputEl.value && !getJewishDateValue()) ||
-				jd.gregorian_date === todayInTz;
+				!dateInputEl.value && !getJewishDateValue();
 			const weekday = new Date(
 				`${jd.gregorian_date}T12:00:00Z`,
 			).toLocaleDateString("en-US", {
