@@ -1,6 +1,6 @@
 # <img src="public/favicon.svg" alt="" width="28" align="absmiddle"> jewcal-web
 
-Web app and free JSON API for the Jewish (Hebrew) calendar — date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim for Israel and the Diaspora.
+Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim for Israel and the Diaspora.
 
 Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers.
 

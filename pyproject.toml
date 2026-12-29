@@ -2,13 +2,13 @@
 authors = [{ name = "essel-dev" }]
 name = "jewcal-web"
 version = "0.1.0"
-description = "Web app and free JSON API for the Jewish (Hebrew) calendar, Shabbos, Yom Tov, Issur Melacha, and Zmanim — powered by jewcal and hosted on Cloudflare Workers."
+description = "Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim (Israel/Diaspora) — powered by jewcal on Cloudflare Workers."
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "jewcal>=1.2.0",
+    "jewcal>=1.2.2",
     "tzdata",
 ]
 
