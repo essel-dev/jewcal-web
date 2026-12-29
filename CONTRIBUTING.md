@@ -86,6 +86,17 @@ uv run \
   python -m unittest discover -s tests -v
 ```
 
+#### Staging
+
+Deploy to or delete the temporary staging Worker (`https://jewcal-web-staging.<your-workers-subdomain>.workers.dev/`, with `?mode=app` for app mode and `/api` for the API):
+
+```sh
+uv run pywrangler deploy --env staging
+uv run pywrangler delete --env staging --force
+```
+
+Pull requests also deploy and clean up staging automatically via [.github/workflows/staging.yml](.github/workflows/staging.yml).
+
 #### Deploy
 
 Run all checks and deploy to Cloudflare Workers:
