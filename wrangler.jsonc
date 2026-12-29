@@ -23,7 +23,8 @@
   "env": {
     "staging": {
       "name": "jewcal-web-staging",
-      "workers_dev": true
+      "workers_dev": true,
+      "routes": []
     }
   }
 }
