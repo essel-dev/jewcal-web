@@ -19,7 +19,8 @@ class ApiQueryTestCase(TestCase):
         self.assertFalse(payload["diaspora"])
         self.assertTrue(payload["is_erev"])
         self.assertFalse(payload["is_issur_melacha"])
-        self.assertNotIn("is_issur_melacha_now", payload)
+        self.assertIsNone(payload["is_issur_melacha_now"])
+        self.assertIsNone(payload["is_after_nightfall"])
 
     def test_jewish_date_lookup(self) -> None:
         """Test Jewish -> Gregorian conversion via API."""
@@ -48,10 +49,11 @@ class ApiQueryTestCase(TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(cache, "public, max-age=60")
         self.assertTrue(payload["diaspora"])
-        self.assertNotIn("is_issur_melacha_now", payload)
+        self.assertIsNone(payload["is_issur_melacha_now"])
+        self.assertIsNone(payload["is_after_nightfall"])
 
     def test_today_with_location_includes_is_issur_melacha_now(self) -> None:
-        """Omitting date with a location includes is_issur_melacha_now."""
+        """Omitting date with a location includes is_issur_melacha_now and is_after_nightfall."""
         status, payload, cache = handle_api_query(
             "lat=40.7128&lon=-74.0060&tz=America/New_York",
         )
@@ -59,6 +61,8 @@ class ApiQueryTestCase(TestCase):
         self.assertEqual(cache, "public, max-age=60")
         self.assertIn("is_issur_melacha_now", payload)
         self.assertIsInstance(payload["is_issur_melacha_now"], bool)
+        self.assertIn("is_after_nightfall", payload)
+        self.assertIsInstance(payload["is_after_nightfall"], bool)
 
     def test_partial_location_params(self) -> None:
         """Providing only lat, only lon, or tz without coordinates returns 400."""

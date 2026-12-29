@@ -1,7 +1,7 @@
 """Cloudflare Python Worker for JewCal web app and JSON API."""
 
 import json
-from datetime import date
+from datetime import date, datetime
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -130,7 +130,12 @@ def handle_api_query(query_string: str) -> tuple[int, dict[str, object], str]:
     }
     is_explicit_date = bool(date_raw or jewish_date_raw)
     if location is not None and not is_explicit_date:
+        today_in_tz = datetime.now(tz=location.tzinfo).date()
         payload["is_issur_melacha_now"] = jewcal.is_issur_melacha_now()
+        payload["is_after_nightfall"] = jewcal.jewish_date.gregorian_date > today_in_tz
+    else:
+        payload["is_issur_melacha_now"] = None
+        payload["is_after_nightfall"] = None
 
     cache_control = (
         "public, max-age=86400" if is_explicit_date else "public, max-age=60"

@@ -63,9 +63,14 @@ curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.216
   "is_erev": true,
   "is_shabbos": false,
   "is_yomtov": false,
-  "is_issur_melacha": false
+  "is_issur_melacha": false,
+  "is_issur_melacha_now": null,
+  "is_after_nightfall": null
 }
 ```
+
+> [!NOTE]
+> `is_issur_melacha_now` and `is_after_nightfall` are `true`/`false` only when querying live today (no `date` or `jewish_date`) with a location (`lat` & `lon`); otherwise they are `null`.
 
 ## Resources
 
