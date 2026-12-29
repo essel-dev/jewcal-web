@@ -1,2 +1,75 @@
-# jewcal-web
-Web app (jewcal.app) and JSON API (jewcal.dev) for the Jewish (Hebrew) calendar, Shabbos &amp; Yom Tov, Issur Melacha, and zmanim — powered by jewcal on Cloudflare Workers.
+# <img src="public/favicon.svg" alt="" width="28" align="absmiddle"> jewcal-web
+
+Web app and free JSON API for the Jewish (Hebrew) calendar — date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim for Israel and the Diaspora.
+
+Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers.
+
+- **Web App ([jewcal.app](https://jewcal.app)):** Calendar UI with city presets, custom coordinates & timezone, dark/light/system themes, and day navigation.
+- **Free JSON API ([jewcal.dev/api](https://jewcal.dev/api)):** No API key required, CORS-enabled, and cached at the edge.
+- **Full `jewcal` features:** Gregorian ↔ Jewish date conversion, Shabbos & Yom Tov, Issur Melacha, and timezone-aware Zmanim.
+
+## API Quickstart
+
+```bash
+# Today's Jewish date and events (Diaspora schedule)
+curl "https://jewcal.dev/api"
+
+# Jewish -> Gregorian date conversion (Israel schedule)
+curl "https://jewcal.dev/api?jewish_date=5782-1-15&israel=true"
+
+# Specific Gregorian date with zmanim in Jerusalem
+curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.21633&tz=Asia/Jerusalem&hadlokas_minutes=40"
+```
+
+### Query Parameters
+
+| Parameter | Example | Description |
+| :--- | :--- | :--- |
+| `date` | `2026-12-28` | Gregorian date (ISO `YYYY-MM-DD`, default: today). |
+| `jewish_date` | `5787-1-15` | Jewish date (`YEAR-MONTH-DAY`, cannot combine with `date`). |
+| `israel` | `true` | Use Israel 1-day Yom Tov schedule (default: `false`). |
+| `lat`, `lon` | `31.77`, `35.22` | Coordinates for zmanim (must be provided together). |
+| `tz` | `Asia/Jerusalem` | IANA timezone name (default: `UTC`, requires `lat` & `lon`). |
+| `hadlokas_minutes` | `18` | Minutes before sunset for candle lighting (`0`–`120`, default: `18`). |
+| `tzeis_minutes` | `72` | Minutes after sunset for Rabbeinu Tam tzeis (`0`–`180`, default: `72`). |
+| `use_tzeis_hakochavim` | `true` | Use 3 stars (`true`) or fixed minutes (`false`) for nightfall (default: `true`). |
+
+### Example Response
+
+```json
+{
+  "jewish_date": {
+    "year": 5784,
+    "month": 2,
+    "day": 23,
+    "month_name": "Iyar",
+    "is_leap_year": true,
+    "gregorian_date": "2024-05-31"
+  },
+  "events": {
+    "shabbos": "Erev Shabbos",
+    "yomtov": null,
+    "action": "Candles"
+  },
+  "diaspora": false,
+  "zmanim": {
+    "sunrise": "2024-05-31T05:34:50.704559+03:00",
+    "sunset": "2024-05-31T19:39:12.468117+03:00",
+    "plag_hamincha": "2024-05-31T18:11:15.201081+03:00",
+    "hadlokas_haneiros": "2024-05-31T18:59:12.468117+03:00",
+    "tzeis_hakochavim": "2024-05-31T20:21:11.859783+03:00",
+    "tzeis_minutes": "2024-05-31T20:51:12.468117+03:00"
+  },
+  "is_erev": true,
+  "is_shabbos": false,
+  "is_yomtov": false,
+  "is_issur_melacha": false
+}
+```
+
+## Resources
+
+- [jewcal.app](https://jewcal.app) — Web App
+- [jewcal.dev](https://jewcal.dev) — Web App + API Explorer
+- [jewcal](https://github.com/essel-dev/jewcal) — Core Python Library & CLI
+- [JewCal Documentation](https://docs.jewcal.dev/)
