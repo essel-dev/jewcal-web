@@ -1,0 +1,23 @@
+{
+  "name": "jewcal-web",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-28",
+  "compatibility_flags": [
+    "python_workers"
+  ],
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "jewcal.app",
+      "custom_domain": true
+    },
+    {
+      "pattern": "jewcal.dev",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}
