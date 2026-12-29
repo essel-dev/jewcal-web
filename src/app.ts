@@ -243,6 +243,7 @@ if (typeof document !== "undefined") {
 		jewishDayEl.value = "";
 		jewishMonthEl.value = "";
 		jewishYearEl.value = "";
+		jewishMonthEl.classList.remove("input-invalid");
 		syncMonthEmpty();
 	}
 
@@ -480,7 +481,7 @@ if (typeof document !== "undefined") {
 				`${weekday}, ${jd.gregorian_date}`,
 				data.diaspora ? "Diaspora schedule" : "Israel schedule",
 			];
-			if (loc?.tz) subParts.push(loc.tz);
+			if (loc?.tz) subParts.push(loc.tz.replaceAll("_", " "));
 			$("gregorian-date").innerHTML = subParts
 				.map((part) => `<span>${part}</span>`)
 				.join('<span class="sep" aria-hidden="true">·</span>');
@@ -561,7 +562,12 @@ if (typeof document !== "undefined") {
 	function scheduleLiveLoad(): void {
 		clearTimeout(liveTimer);
 		liveTimer = setTimeout(() => {
-			if (hasPartialJewishDate()) return;
+			if (hasPartialJewishDate()) {
+				jewishMonthEl.classList.add("input-invalid");
+				showError("Please select a Month for the Jewish date.");
+				return;
+			}
+			jewishMonthEl.classList.remove("input-invalid");
 			if (
 				cityEl.value === "custom" &&
 				(!customLatEl.value.trim() || !customLonEl.value.trim())
@@ -585,6 +591,8 @@ if (typeof document !== "undefined") {
 	});
 	$("reset-btn").addEventListener("click", () => {
 		localStorage.removeItem("jewcal-prefs");
+		savedCustomOptions = null;
+		previousCity = "jerusalem";
 		cityEl.value = "jerusalem";
 		customLatEl.value = "";
 		customLonEl.value = "";
@@ -599,12 +607,15 @@ if (typeof document !== "undefined") {
 	});
 	$("prev-day").addEventListener("click", () => shiftDay(-1));
 	$("next-day").addEventListener("click", () => shiftDay(1));
-	$("today-btn").addEventListener("click", () => {
+	function goToToday(): void {
 		dateInputEl.value = "";
 		clearJewishDate();
 		syncDateEmpty();
 		void load(true);
-	});
+	}
+	$("today-btn").addEventListener("click", goToToday);
+	$("clear-date-btn").addEventListener("click", goToToday);
+	document.querySelector(".brand-title")?.addEventListener("click", goToToday);
 	cityEl.addEventListener("change", () => {
 		if (previousCity === "custom") {
 			savedCustomOptions = {
@@ -642,6 +653,13 @@ if (typeof document !== "undefined") {
 		} else {
 			applyPresetOptions(cityEl.value);
 			void load();
+		}
+	});
+	dateInputEl.addEventListener("click", () => {
+		try {
+			dateInputEl.showPicker?.();
+		} catch {
+			// Ignore on browsers that restrict showPicker().
 		}
 	});
 	dateInputEl.addEventListener("input", syncDateEmpty);
@@ -750,40 +768,87 @@ if (typeof document !== "undefined") {
 			? Intl.supportedValuesOf("timeZone")
 			: [];
 	const tzDropdownEl = $("tz-dropdown");
+	let tzMatches: string[] = [];
+	let tzActiveIndex = -1;
+
+	function selectTimezone(tz: string): void {
+		customTzEl.value = tz;
+		tzDropdownEl.hidden = true;
+		tzActiveIndex = -1;
+		updateApiUrlPreview();
+		if (customLatEl.value.trim() && customLonEl.value.trim()) {
+			void load();
+		}
+	}
+
+	function updateTzActiveItem(): void {
+		const items = tzDropdownEl.querySelectorAll("li");
+		items.forEach((li, i) => {
+			li.classList.toggle("active", i === tzActiveIndex);
+			if (i === tzActiveIndex) li.scrollIntoView({ block: "nearest" });
+		});
+	}
 
 	function renderTzDropdown(): void {
 		const q = customTzEl.value.trim().toLowerCase();
-		const matches = (
+		tzMatches = (
 			q
 				? allTimezones.filter((tz) => tz.toLowerCase().includes(q))
 				: allTimezones
 		).slice(0, 15);
 		if (
-			!matches.length ||
-			(matches.length === 1 && matches[0] === customTzEl.value.trim())
+			!tzMatches.length ||
+			(tzMatches.length === 1 && tzMatches[0] === customTzEl.value.trim())
 		) {
 			tzDropdownEl.hidden = true;
+			tzActiveIndex = -1;
 			return;
 		}
-		tzDropdownEl.innerHTML = matches.map((tz) => `<li>${tz}</li>`).join("");
+		tzActiveIndex = q ? 0 : -1;
+		tzDropdownEl.innerHTML = tzMatches
+			.map(
+				(tz, i) =>
+					`<li class="${i === tzActiveIndex ? "active" : ""}">${tz}</li>`,
+			)
+			.join("");
 		tzDropdownEl.hidden = false;
 	}
 
-	customTzEl.addEventListener("focus", renderTzDropdown);
+	for (const el of [customLatEl, customLonEl]) {
+		el.addEventListener("focus", () => el.select());
+	}
+	customTzEl.addEventListener("focus", () => {
+		customTzEl.select();
+		renderTzDropdown();
+	});
 	customTzEl.addEventListener("input", renderTzDropdown);
+	customTzEl.addEventListener("keydown", (e) => {
+		if (tzDropdownEl.hidden || !tzMatches.length) return;
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			tzActiveIndex = (tzActiveIndex + 1) % tzMatches.length;
+			updateTzActiveItem();
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			tzActiveIndex = (tzActiveIndex - 1 + tzMatches.length) % tzMatches.length;
+			updateTzActiveItem();
+		} else if (e.key === "Enter" && tzActiveIndex >= 0) {
+			e.preventDefault();
+			selectTimezone(tzMatches[tzActiveIndex]);
+		} else if (e.key === "Escape") {
+			tzDropdownEl.hidden = true;
+			tzActiveIndex = -1;
+		}
+	});
 	customTzEl.addEventListener("blur", () => {
 		tzDropdownEl.hidden = true;
+		tzActiveIndex = -1;
 	});
 	tzDropdownEl.addEventListener("mousedown", (e) => {
 		const target = e.target as HTMLElement | null;
 		if (target?.tagName === "LI" && target.textContent) {
 			e.preventDefault();
-			customTzEl.value = target.textContent;
-			tzDropdownEl.hidden = true;
-			updateApiUrlPreview();
-			if (customLatEl.value.trim() && customLonEl.value.trim()) {
-				void load();
-			}
+			selectTimezone(target.textContent);
 		}
 	});
 

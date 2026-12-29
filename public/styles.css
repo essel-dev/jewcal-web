@@ -132,7 +132,8 @@ select.is-empty {
 	color: var(--muted);
 }
 
-input.input-invalid {
+input.input-invalid,
+select.input-invalid {
 	border-color: var(--error);
 }
 
@@ -191,6 +192,7 @@ header {
 	display: flex;
 	align-items: center;
 	gap: 0.55rem;
+	cursor: pointer;
 }
 
 .brand-logo {
@@ -213,8 +215,9 @@ header {
 
 nav {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 1rem;
+	gap: 0.5rem 1rem;
 	font-size: 0.9rem;
 }
 
@@ -282,9 +285,10 @@ nav a {
 
 .hero-header {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: flex-start;
-	gap: 1rem;
+	gap: 0.75rem 1rem;
 }
 
 .day-nav {
@@ -369,7 +373,7 @@ nav a {
 
 .grid {
 	display: grid;
-	grid-template-columns: 1.15fr 1fr 1.65fr;
+	grid-template-columns: 1.15fr 1fr 1.65fr auto;
 	align-items: end;
 	gap: 0.9rem;
 }
@@ -402,6 +406,18 @@ nav a {
 .grid select,
 .grid button {
 	height: 40px;
+}
+
+#clear-date-btn {
+	background: transparent;
+	color: var(--accent);
+	border: none;
+	padding: 0 0.75rem;
+	font-weight: 500;
+}
+
+#clear-date-btn:hover {
+	background: var(--border);
 }
 
 .custom-grid {
@@ -502,6 +518,14 @@ nav a {
 		grid-template-columns: 1fr;
 	}
 
+	#clear-date-btn {
+		justify-self: end;
+		width: auto;
+		height: auto;
+		padding: 0.25rem 0.5rem;
+		margin-bottom: 0.25rem;
+	}
+
 	.custom-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}
@@ -522,14 +546,6 @@ nav a {
 
 	.zmanim-list {
 		grid-template-columns: repeat(2, 1fr);
-	}
-
-	.api-bar {
-		flex-wrap: wrap;
-	}
-
-	.api-url {
-		flex: 1 1 100%;
 	}
 }
 
@@ -576,6 +592,8 @@ nav a {
 
 .api-url {
 	flex: 1;
+	min-width: 0;
+	max-width: 100%;
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	font-size: 0.82rem;
 	line-height: 1.5;
@@ -583,8 +601,18 @@ nav a {
 	padding: 0.55rem 0.7rem;
 	border-radius: 8px;
 	white-space: normal;
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 	color: var(--api-text);
+}
+
+@media (max-width: 480px) {
+	.api-bar {
+		flex-wrap: wrap;
+	}
+
+	.api-url {
+		flex: 1 1 100%;
+	}
 }
 
 .api-bar button {
@@ -741,4 +769,43 @@ nav a:hover {
 
 .day-nav button:disabled:hover {
 	opacity: 0.45;
+}
+
+@media (max-width: 320px) {
+	.jewish-date-inputs {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.options-grid {
+		grid-template-columns: 1fr;
+	}
+
+	#jewish-month {
+		grid-column: 1 / -1;
+		order: -1;
+	}
+
+	.hero-date {
+		font-size: clamp(1.2rem, 6vw, 1.45rem);
+	}
+
+	.hero-sub {
+		font-size: 0.85rem;
+	}
+
+	.hero-sub span {
+		white-space: normal;
+	}
+}
+
+.zmanim-options summary:focus-visible,
+details.api-docs summary:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.zmanim-options summary:focus:not(:focus-visible),
+details.api-docs summary:focus:not(:focus-visible) {
+	outline: none;
 }

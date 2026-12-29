@@ -21,7 +21,7 @@
           <img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32">
           <h1>JewCal</h1>
         </div>
-        <p>Jewish (Hebrew) calendar, Shabbos, Yom Tov, and Zmanim</p>
+        <p>Jewish (Hebrew) calendar with Shabbos, Yom Tov, and Zmanim</p>
       </div>
       <nav>
         <a class="dev-only" href="https://docs.jewcal.dev/">
@@ -96,7 +96,7 @@
           <div>
             <label for="jewish-day">Jewish date</label>
             <div class="jewish-date-inputs">
-              <input type="text" id="jewish-day" inputmode="numeric" maxlength="2" placeholder="Day"
+              <input type="text" id="jewish-day" inputmode="numeric" maxlength="2" placeholder="1"
                 aria-label="Jewish day">
               <select id="jewish-month" class="is-empty" aria-label="Jewish month">
                 <option value="">Month</option>
@@ -118,6 +118,8 @@
                 aria-label="Jewish year">
             </div>
           </div>
+          <button class="secondary" id="clear-date-btn" type="button"
+            title="Clear date inputs and jump to today">Today</button>
         </div>
         <div class="custom-grid" id="custom-fields">
           <div>
@@ -163,7 +165,8 @@
           </div>
         </details>
         <div class="form-actions">
-          <button class="secondary" id="reset-btn" type="button" title="Reset to defaults">Reset</button>
+          <button class="secondary" id="reset-btn" type="button" title="Reset saved settings to defaults">Reset
+            defaults</button>
         </div>
         <div class="error" id="error"></div>
       </form>
