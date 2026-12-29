@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+	buildApiUrl,
+	CITIES,
+	formatTime,
+	isAfterNightfall,
+	isAppMode,
+	shiftIsoDate,
+} from "../public/app.js";
+
+describe("buildApiUrl", () => {
+	it("builds bare /api URL with no params", () => {
+		assert.equal(
+			buildApiUrl({ origin: "http://localhost:8787" }),
+			"http://localhost:8787/api",
+		);
+	});
+
+	it("prefers jewishDate over gregorianDate", () => {
+		const url = buildApiUrl({
+			origin: "http://localhost:8787",
+			jewishDate: " 5787-1-15 ",
+			gregorianDate: "2026-12-28",
+		});
+		assert.equal(url, "http://localhost:8787/api?jewish_date=5787-1-15");
+	});
+
+	it("includes location params and omits default hadlokas/tzeis", () => {
+		const url = buildApiUrl({
+			origin: "http://localhost:8787",
+			gregorianDate: "2024-05-31",
+			location: CITIES.jerusalem,
+		});
+		assert.equal(
+			url,
+			"http://localhost:8787/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.21633&tz=Asia%2FJerusalem&hadlokas_minutes=40",
+		);
+	});
+
+	it("includes custom tzeis_minutes and use_tzeis_hakochavim=false", () => {
+		const url = buildApiUrl({
+			origin: "http://localhost:8787",
+			location: {
+				lat: "40.71",
+				lon: "-74.01",
+				tz: "America/New_York",
+				israel: false,
+				hadlokas: 18,
+				tzeis: 42,
+				useStars: false,
+			},
+		});
+		assert.equal(
+			url,
+			"http://localhost:8787/api?lat=40.71&lon=-74.01&tz=America%2FNew_York&tzeis_minutes=42&use_tzeis_hakochavim=false",
+		);
+	});
+	it("includes israel=true when location is null", () => {
+		const url = buildApiUrl({
+			origin: "http://localhost:8787",
+			location: null,
+			israel: true,
+		});
+		assert.equal(url, "http://localhost:8787/api?israel=true");
+	});
+});
+
+describe("formatTime", () => {
+	it("returns null for empty input", () => {
+		assert.equal(formatTime(null), null);
+		assert.equal(formatTime(""), null);
+	});
+
+	it("formats ISO timestamp in the requested timezone", () => {
+		assert.equal(formatTime("2024-05-31T16:00:00Z", "Asia/Jerusalem"), "19:00");
+		assert.equal(formatTime("2024-05-31T16:00:00Z", "UTC"), "16:00");
+		assert.equal(
+			formatTime("2024-05-31T16:00:45Z", "Asia/Jerusalem", true),
+			"19:00:45",
+		);
+	});
+});
+
+describe("shiftIsoDate", () => {
+	it("shifts dates forward and backward across month and year boundaries", () => {
+		assert.equal(shiftIsoDate("2024-05-31", 1), "2024-06-01");
+		assert.equal(shiftIsoDate("2024-03-01", -1), "2024-02-29");
+		assert.equal(shiftIsoDate("2026-12-31", 1), "2027-01-01");
+		assert.equal(shiftIsoDate("2027-01-01", -1), "2026-12-31");
+		assert.equal(shiftIsoDate(null, 1), null);
+	});
+});
+
+describe("CITIES", () => {
+	it("has expected Israel and Diaspora defaults", () => {
+		assert.equal(CITIES.jerusalem.israel, true);
+		assert.equal(CITIES.jerusalem.hadlokas, 40);
+		assert.equal(CITIES.telaviv.israel, true);
+		assert.equal(CITIES.telaviv.hadlokas, 20);
+		assert.equal(CITIES.newyork.israel, false);
+		assert.equal(CITIES.newyork.hadlokas, 18);
+		assert.equal(CITIES.none, null);
+	});
+});
+
+describe("isAppMode", () => {
+	it("detects .app hostnames and ?mode=app", () => {
+		assert.equal(isAppMode("example.app", ""), true);
+		assert.equal(isAppMode("localhost", "?mode=app"), true);
+		assert.equal(isAppMode("localhost", ""), false);
+	});
+});
+
+describe("isAfterNightfall", () => {
+	it("detects when returned date rolled over to next day", () => {
+		assert.equal(isAfterNightfall("2026-12-29", "", "2026-12-28"), true);
+		assert.equal(
+			isAfterNightfall("2026-12-29", "2026-12-28", "2026-12-28"),
+			true,
+		);
+		assert.equal(
+			isAfterNightfall("2026-12-28", "2026-12-28", "2026-12-28"),
+			false,
+		);
+		assert.equal(
+			isAfterNightfall("2026-12-27", "2026-12-27", "2026-12-28"),
+			false,
+		);
+	});
+});
