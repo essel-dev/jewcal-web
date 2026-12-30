@@ -467,8 +467,9 @@ if (typeof document !== "undefined") {
 			const todayInTz = new Date().toLocaleDateString("en-CA", {
 				timeZone: loc?.tz ?? "UTC",
 			});
-			$<HTMLButtonElement>("today-btn").disabled =
-				!dateInputEl.value && !getJewishDateValue();
+			const isLiveToday = !dateInputEl.value && !getJewishDateValue();
+			$<HTMLButtonElement>("today-btn").disabled = isLiveToday;
+			$<HTMLButtonElement>("clear-date-btn").disabled = isLiveToday;
 			const formattedGregorian = new Date(
 				`${jd.gregorian_date}T12:00:00Z`,
 			).toLocaleDateString(undefined, {

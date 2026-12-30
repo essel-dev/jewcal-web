@@ -426,6 +426,16 @@ nav a {
 	background: var(--border);
 }
 
+#clear-date-btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+	color: var(--muted);
+}
+
+#clear-date-btn:disabled:hover {
+	background: transparent;
+}
+
 .custom-grid {
 	display: none;
 	grid-template-columns: repeat(3, 1fr);
