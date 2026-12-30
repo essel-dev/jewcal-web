@@ -5,7 +5,7 @@ Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shab
 Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers.
 
 - **Web App ([jewcal.app](https://jewcal.app)):** Calendar UI with city presets, custom coordinates & timezone, dark/light/system themes, and day navigation.
-- **Free JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cached at the edge.
+- **Public, open-source JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cacheable (`60s` for today, `24h` for explicit dates).
 
 ## API Quickstart
 
@@ -25,13 +25,13 @@ curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.216
 | Parameter | Example | Description |
 | :--- | :--- | :--- |
 | `date` | `2026-12-28` | Gregorian date (ISO `YYYY-MM-DD`, default: today). |
-| `jewish_date` | `5787-1-15` | Jewish date (`YEAR-MONTH-DAY`, cannot combine with `date`). |
+| `jewish_date` | `5787-1-15` | Jewish date (`YEAR-MONTH-DAY`, years `3762`–`9999`, cannot combine with `date`). |
 | `israel` | `true` | Use Israel 1-day Yom Tov schedule (default: `false`). |
-| `lat`, `lon` | `31.77`, `35.22` | Coordinates for zmanim (must be provided together). |
+| `lat`, `lon` | `31.77`, `35.22` | Coordinates for zmanim (`-90` to `90`, `-180` to `180`, must be provided together). |
 | `tz` | `Asia/Jerusalem` | IANA timezone name (default: `UTC`, requires `lat` & `lon`). |
-| `hadlokas_minutes` | `18` | Minutes before sunset for candle lighting (`0`–`120`, default: `18`). |
-| `tzeis_minutes` | `72` | Minutes after sunset for Rabbeinu Tam tzeis (`0`–`180`, default: `72`). |
-| `use_tzeis_hakochavim` | `true` | Use 3 stars (`true`) or fixed minutes (`false`) for nightfall (default: `true`). |
+| `hadlokas_minutes` | `18` | Minutes before sunset for candle lighting (`0`–`120`, default: `18`, requires `lat` & `lon`). |
+| `tzeis_minutes` | `72` | Minutes after sunset for Rabbeinu Tam tzeis (`0`–`180`, default: `72`, requires `lat` & `lon`). |
+| `use_tzeis_hakochavim` | `true` | Use 3 stars (`true`) or fixed minutes (`false`) for nightfall (default: `true`, requires `lat` & `lon`). |
 
 ### Example Response
 
@@ -77,3 +77,7 @@ curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.216
 - [jewcal.dev](https://jewcal.dev) — Web App + API Explorer
 - [jewcal](https://github.com/essel-dev/jewcal) — Core Python Library & CLI
 - [JewCal Documentation](https://docs.jewcal.dev/)
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
