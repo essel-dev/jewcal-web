@@ -569,7 +569,7 @@ nav a {
 	}
 
 	.hero-date {
-		font-size: 1.45rem;
+		font-size: 1.85rem;
 	}
 
 	.zmanim-list {
@@ -833,6 +833,7 @@ nav a:hover {
 
 	.hero-date {
 		font-size: 1.45rem;
+		white-space: nowrap;
 	}
 
 	.hero-sub {
