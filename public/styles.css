@@ -287,7 +287,7 @@ nav a {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
-	align-items: flex-start;
+	align-items: center;
 	gap: 0.75rem 1rem;
 }
 
@@ -520,6 +520,17 @@ nav a {
 }
 
 @media (max-width: 680px) {
+	.app-mode header {
+		flex-wrap: nowrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.app-mode nav {
+		flex-shrink: 0;
+	}
+
 	.grid {
 		grid-template-columns: 1fr;
 	}
