@@ -5,7 +5,7 @@ Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shab
 Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers.
 
 - **Web App ([jewcal.app](https://jewcal.app)):** Calendar UI with city presets, custom coordinates & timezone, dark/light/system themes, and day navigation.
-- **Free JSON API ([jewcal.dev/api](https://jewcal.dev/api)):** No API key required, CORS-enabled, and cached at the edge.
+- **Free JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cached at the edge.
 - **Full `jewcal` features:** Gregorian ↔ Jewish date conversion, Shabbos & Yom Tov, Issur Melacha, and timezone-aware Zmanim.
 
 ## API Quickstart
@@ -70,7 +70,7 @@ curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.216
 ```
 
 > [!NOTE]
-> `is_issur_melacha_now` and `is_after_nightfall` are `true`/`false` only when querying live today (no `date` or `jewish_date`) with a location (`lat` & `lon`); otherwise they are `null`.
+> `is_issur_melacha_now` and `is_after_nightfall` return `true`/`false` only when `lat` & `lon` are provided and both `date` and `jewish_date` query parameters are omitted; otherwise they are `null`.
 
 ## Resources
 
