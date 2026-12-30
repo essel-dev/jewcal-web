@@ -416,8 +416,9 @@ nav a {
 #clear-date-btn {
 	background: transparent;
 	color: var(--accent);
-	border: none;
-	padding: 0 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 0 0.85rem;
 	font-weight: 500;
 }
 
@@ -526,8 +527,8 @@ nav a {
 	#clear-date-btn {
 		justify-self: end;
 		width: auto;
-		height: auto;
-		padding: 0.25rem 0.5rem;
+		min-height: 2.5rem;
+		padding: 0.45rem 1.1rem;
 		margin-bottom: 0.25rem;
 	}
 
