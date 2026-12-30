@@ -2,7 +2,7 @@
 
 from unittest import TestCase
 
-from src.entry import handle_api_query
+from src.entry import handle_api_query, render_html_for_host
 
 
 class ApiQueryTestCase(TestCase):
@@ -178,3 +178,51 @@ class ApiQueryTestCase(TestCase):
         status_bad, payload_bad, _ = handle_api_query("jewish_date=5786-13-14")
         self.assertEqual(status_bad, 400)
         self.assertIn("error", payload_bad)
+
+    def test_render_html_for_host(self) -> None:
+        """Per-host SEO metadata and staging noindex headers are applied."""
+        sample = (
+            '<head><title>Old</title><meta name="description" content="Old"></head>'
+        )
+
+        app_html, app_headers = render_html_for_host(sample, "jewcal.app")
+        self.assertIn("JewCal — Jewish Calendar, Shabbos, Yom Tov", app_html)
+        self.assertIn('<meta property="og:title"', app_html)
+        self.assertIn(
+            '<meta property="og:url" content="https://jewcal.app/">', app_html
+        )
+        self.assertIn('<link rel="canonical" href="https://jewcal.app/">', app_html)
+        self.assertEqual(app_headers, {})
+
+        dev_html, dev_headers = render_html_for_host(sample, "jewcal.dev")
+        self.assertIn("JewCal API — Jewish Calendar", dev_html)
+        self.assertIn(
+            '<meta property="og:url" content="https://jewcal.dev/">', dev_html
+        )
+        self.assertIn('<link rel="canonical" href="https://jewcal.dev/">', dev_html)
+        self.assertEqual(dev_headers, {})
+
+        staging_html, staging_headers = render_html_for_host(sample, "dev.jewcal.app")
+        self.assertEqual(staging_headers, {"X-Robots-Tag": "noindex, nofollow"})
+        self.assertNotIn('rel="canonical"', staging_html)
+        self.assertNotIn('property="og:url"', staging_html)
+
+    def test_strict_validation_for_year_booleans_and_location_options(self) -> None:
+        """Huge Jewish years, invalid booleans, and orphan zmanim params return 400."""
+        status_huge, payload_huge, _ = handle_api_query("jewish_date=1000000000-2-1")
+        self.assertEqual(status_huge, 400)
+        self.assertIn("3762 and 9999", str(payload_huge["error"]))
+
+        status_bool, payload_bool, _ = handle_api_query("israel=maybe")
+        self.assertEqual(status_bool, 400)
+        self.assertIn("Invalid israel", str(payload_bool["error"]))
+
+        for param in (
+            "hadlokas_minutes=40",
+            "tzeis_minutes=72",
+            "use_tzeis_hakochavim=false",
+        ):
+            with self.subTest(param=param):
+                status, payload, _ = handle_api_query(param)
+                self.assertEqual(status, 400)
+                self.assertIn("requires lat and lon", str(payload["error"]))
