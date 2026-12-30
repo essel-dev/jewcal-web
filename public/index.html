@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JewCal — Jewish Calendar, Shabbos, Yom Tov &amp; Zmanim</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="description"
+    content="Jewish (Hebrew) calendar, Shabbos, Yom Tov, Issur Melacha, and Zmanim for Israel and the Diaspora — web app and free JSON API powered by jewcal.">
+  <link rel="stylesheet" href="/styles.css">
+  <script>if (location.hostname.endsWith('.app') || new URLSearchParams(location.search).get('mode') === 'app') document.documentElement.classList.add('app-mode');</script>
+  <script type="module" src="/app.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-title">
+          <img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32">
+          <h1>JewCal</h1>
+        </div>
+        <p>Jewish (Hebrew) calendar with Shabbos, Yom Tov, and Zmanim</p>
+      </div>
+      <nav>
+        <a class="dev-only" href="https://docs.jewcal.dev/">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          Docs
+        </a>
+        <a class="dev-only" href="https://pypi.org/project/jewcal/">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+          PyPI
+        </a>
+        <a class="dev-only" href="https://github.com/essel-dev/jewcal">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+          </svg>
+          GitHub
+        </a>
+        <button class="theme-btn" id="theme-btn" type="button" title="Toggle theme"></button>
+      </nav>
+    </header>
+
+    <section class="card" id="result-card">
+      <div class="hero-header">
+        <div class="hero-date" id="jewish-date">Loading…</div>
+        <div class="day-nav">
+          <button class="arrow" id="prev-day" type="button" title="Previous day">‹</button>
+          <button id="today-btn" type="button" title="Jump to today">Today</button>
+          <button class="arrow" id="next-day" type="button" title="Next day">›</button>
+        </div>
+      </div>
+      <div class="hero-sub" id="gregorian-date"></div>
+      <div class="badges" id="badges"></div>
+      <div class="zmanim-list" id="zmanim"></div>
+    </section>
+
+    <section class="card">
+      <form id="lookup-form">
+        <div class="grid">
+          <div>
+            <label for="city">Location preset</label>
+            <select id="city">
+              <optgroup label="Israel">
+                <option value="jerusalem">Jerusalem</option>
+                <option value="telaviv">Tel Aviv</option>
+              </optgroup>
+              <optgroup label="Diaspora">
+                <option value="antwerp">Antwerp</option>
+                <option value="london">London</option>
+                <option value="losangeles">Los Angeles</option>
+                <option value="newyork">New York</option>
+              </optgroup>
+              <optgroup label="Other">
+                <option value="custom">Custom (lat / lon)</option>
+                <option value="none">No location (date only)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label for="date-input">Gregorian date</label>
+            <input type="date" id="date-input">
+          </div>
+          <div>
+            <label for="jewish-day">Jewish date</label>
+            <div class="jewish-date-inputs">
+              <input type="text" id="jewish-day" inputmode="numeric" maxlength="2" placeholder="1"
+                aria-label="Jewish day">
+              <select id="jewish-month" class="is-empty" aria-label="Jewish month">
+                <option value="">Month</option>
+                <option value="1">1 – Nisan</option>
+                <option value="2">2 – Iyar</option>
+                <option value="3">3 – Sivan</option>
+                <option value="4">4 – Tamuz</option>
+                <option value="5">5 – Av</option>
+                <option value="6">6 – Elul</option>
+                <option value="7">7 – Tishrei</option>
+                <option value="8">8 – Cheshvan</option>
+                <option value="9">9 – Kislev</option>
+                <option value="10">10 – Tevet</option>
+                <option value="11">11 – Shevat</option>
+                <option value="12">12 – Adar / Adar I</option>
+                <option value="13">13 – Adar II</option>
+              </select>
+              <input type="text" id="jewish-year" inputmode="numeric" maxlength="4" placeholder="Year"
+                aria-label="Jewish year">
+            </div>
+          </div>
+          <button class="secondary" id="clear-date-btn" type="button"
+            title="Clear date inputs and jump to today">Today</button>
+        </div>
+        <div class="custom-grid" id="custom-fields">
+          <div>
+            <label for="custom-lat">Latitude</label>
+            <input type="text" id="custom-lat" placeholder="e.g. 31.76904">
+          </div>
+          <div>
+            <label for="custom-lon">Longitude</label>
+            <input type="text" id="custom-lon" placeholder="e.g. 35.21633">
+          </div>
+          <div class="tz-field">
+            <label for="custom-tz">Timezone</label>
+            <div class="tz-wrap">
+              <input type="text" id="custom-tz" autocomplete="off" placeholder="e.g. Asia/Jerusalem">
+              <ul class="tz-dropdown" id="tz-dropdown" hidden></ul>
+            </div>
+          </div>
+        </div>
+        <details class="zmanim-options" id="zmanim-options">
+          <summary>Zmanim &amp; schedule options</summary>
+          <div class="options-grid">
+            <div>
+              <label for="custom-hadlokas">Candle lighting (min)</label>
+              <input type="text" inputmode="numeric" maxlength="3" id="custom-hadlokas" value="40" placeholder="18">
+            </div>
+            <div>
+              <label for="custom-tzeis">Tzeis (min)</label>
+              <input type="text" inputmode="numeric" maxlength="3" id="custom-tzeis" value="72" placeholder="72">
+            </div>
+            <div>
+              <label for="custom-stars">Nightfall (day rollover)</label>
+              <select id="custom-stars">
+                <option value="stars" selected>Tzeis (3 stars)</option>
+                <option value="minutes" id="tzeis-min-option">Tzeis (72m)</option>
+              </select>
+            </div>
+            <div class="checkbox-cell">
+              <label class="checkbox-row" for="custom-israel">
+                <input type="checkbox" id="custom-israel" checked>
+                Israel schedule
+              </label>
+            </div>
+          </div>
+        </details>
+        <div class="form-actions">
+          <button class="secondary" id="reset-btn" type="button" title="Reset saved settings to defaults">Reset
+            defaults</button>
+        </div>
+        <div class="error" id="error"></div>
+      </form>
+    </section>
+
+    <section class="card dev-only">
+      <strong>JSON API</strong>
+      <p style="color:var(--muted);margin:0.35rem 0 0;font-size:0.9rem;">
+        Free, CORS-enabled JSON API — no API key required. Powered by the MIT-licensed <code>jewcal</code> Python
+        library.
+      </p>
+      <div class="api-bar">
+        <div class="api-url" id="api-url"></div>
+        <button class="secondary" id="copy-btn" type="button">Copy</button>
+        <a class="btn-link" id="open-api-link" href="/api" target="_blank" rel="noopener noreferrer"
+          aria-label="Open in new tab" title="Open in new tab">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </div>
+      <details class="api-docs">
+        <summary>API query parameters</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Example</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>date</code></td>
+              <td><code>2026-12-28</code></td>
+              <td>Gregorian date (ISO <code>YYYY-MM-DD</code>, default: today).</td>
+            </tr>
+            <tr>
+              <td><code>jewish_date</code></td>
+              <td><code>5787-1-15</code></td>
+              <td>Jewish date (<code>YEAR-MONTH-DAY</code>, cannot combine with <code>date</code>).</td>
+            </tr>
+            <tr>
+              <td><code>israel</code></td>
+              <td><code>true</code></td>
+              <td>Use Israel 1-day Yom Tov schedule (default: <code>false</code>).</td>
+            </tr>
+            <tr>
+              <td><code>lat</code>, <code>lon</code></td>
+              <td><code>31.77</code>, <code>35.22</code></td>
+              <td>Coordinates for zmanim (must be provided together).</td>
+            </tr>
+            <tr>
+              <td><code>tz</code></td>
+              <td><code>Asia/Jerusalem</code></td>
+              <td>IANA timezone name (default: <code>UTC</code>, requires <code>lat</code> &amp; <code>lon</code>).</td>
+            </tr>
+            <tr>
+              <td><code>hadlokas_minutes</code></td>
+              <td><code>18</code></td>
+              <td>Minutes before sunset for candle lighting (0–120, default: <code>18</code>).</td>
+            </tr>
+            <tr>
+              <td><code>tzeis_minutes</code></td>
+              <td><code>72</code></td>
+              <td>Minutes after sunset for Rabbeinu Tam tzeis (0–180, default: <code>72</code>).</td>
+            </tr>
+            <tr>
+              <td><code>use_tzeis_hakochavim</code></td>
+              <td><code>true</code></td>
+              <td>Use 3 stars (<code>true</code>) or fixed minutes (<code>false</code>) for nightfall (default:
+                <code>true</code>).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <footer>
+      <div class="dev-only">
+        Powered by <a href="https://github.com/essel-dev/jewcal">jewcal</a> (MIT License) ·
+        <a href="https://jewcal.app">jewcal.app</a>
+      </div>
+      <div class="app-only">
+        Powered by <a href="https://github.com/essel-dev/jewcal">jewcal</a> ·
+        <a href="https://jewcal.dev">API &amp; Docs</a>
+      </div>
+      <div class="disclaimer">
+        Zmanim are astronomical calculations; consult your local authority for halachic observance.
+      </div>
+    </footer>
+  </div>
+</body>
+
+</html>

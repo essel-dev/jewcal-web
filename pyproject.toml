@@ -1,0 +1,56 @@
+[project]
+authors = [{ name = "essel-dev" }]
+name = "jewcal-web"
+version = "0.1.0"
+description = "Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim (Israel/Diaspora) — powered by jewcal on Cloudflare Workers."
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "jewcal>=1.2.2",
+    "tzdata",
+]
+
+[project.urls]
+"App" = "https://jewcal.app"
+"API" = "https://jewcal.dev"
+"GitHub" = "https://github.com/essel-dev/jewcal-web"
+"Bug Tracker" = "https://github.com/essel-dev/jewcal-web/issues"
+"Changelog" = "https://github.com/essel-dev/jewcal-web/releases"
+
+[dependency-groups]
+dev = [
+    "poethepoet",
+    "pre-commit",
+    "ruff",
+    "workers-py",
+    "workers-runtime-sdk",
+]
+
+[tool.poe.tasks]
+# Python
+lint = "ruff check"
+format = "ruff format"
+test-py = "python -m unittest discover -s tests -v"
+
+# Frontend (TypeScript / JS)
+lint-js = "pnpm exec biome check --write src/app.ts tests/test_frontend.mjs public/styles.css"
+typecheck = "pnpm exec tsc --noEmit"
+build-js = "pnpm exec esbuild src/app.ts --bundle --format=esm --minify --outfile=public/app.js"
+test-js = "node --test tests/test_frontend.mjs"
+
+# Combined
+test = ["test-py", "test-js"]
+check = ["lint", "format", "lint-js", "typecheck", "build-js", "test"]
+
+# Cloudflare Workers
+_pywrangler-sync = "pywrangler sync"
+_overlay-local-jewcal = "python -c \"import shutil; shutil.copytree('../jewcal/src/jewcal', 'python_modules/jewcal', dirs_exist_ok=True)\""
+_overlay-testpypi-jewcal = "uv pip install --target python_modules --no-deps --reinstall --index-url https://test.pypi.org/simple/ --prerelease=allow jewcal"
+_pywrangler-dev = "pywrangler dev"
+_pywrangler-deploy = "pywrangler deploy"
+dev = ["build-js", "_pywrangler-dev"]
+dev-local = ["build-js", "_pywrangler-sync", "_overlay-local-jewcal", "_pywrangler-dev"]
+dev-testpypi = ["build-js", "_pywrangler-sync", "_overlay-testpypi-jewcal", "_pywrangler-dev"]
+deploy = ["check", "_pywrangler-deploy"]
