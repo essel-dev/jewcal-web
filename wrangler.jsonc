@@ -6,6 +6,12 @@
     "python_workers"
   ],
   "workers_dev": false,
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
   "routes": [
     {
       "pattern": "jewcal.app",
@@ -19,7 +25,10 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/index.html"]
+    "run_worker_first": [
+      "/",
+      "/index.html"
+    ]
   },
   "env": {
     "staging": {
