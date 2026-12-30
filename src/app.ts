@@ -1,3 +1,26 @@
+import {
+	type CustomOptions,
+	clearPrefs,
+	loadCustomOptions,
+	loadPrefs,
+	loadTheme,
+	type SavedPrefs,
+	saveCustomOptions,
+	saveTheme,
+	savePrefs as storePrefs,
+	type ThemeMode,
+} from "./storage.js";
+
+export {
+	clearPrefs,
+	loadCustomOptions,
+	loadPrefs,
+	loadTheme,
+	saveCustomOptions,
+	saveTheme,
+	storePrefs,
+};
+
 export interface CityLocation {
 	lat: number | string;
 	lon: number | string;
@@ -14,17 +37,6 @@ export interface ApiUrlOptions {
 	gregorianDate?: string;
 	location?: CityLocation | null;
 	israel?: boolean;
-}
-
-interface SavedPrefs {
-	city?: string;
-	lat?: string;
-	lon?: string;
-	tz?: string;
-	hadlokas?: string;
-	tzeis?: string;
-	israel?: boolean;
-	stars?: boolean;
 }
 
 interface ApiResponse {
@@ -53,8 +65,6 @@ interface ApiResponse {
 		tzeis_minutes?: string | null;
 	};
 }
-
-type ThemeMode = "system" | "light" | "dark";
 
 const DEFAULT_HADLOKAS = 18;
 const DEFAULT_TZEIS = 72;
@@ -215,12 +225,7 @@ if (typeof document !== "undefined") {
 	let currentJewishYear: number | null = null;
 	let lastValidLocation: CityLocation | null = null;
 	let previousCity = "jerusalem";
-	let savedCustomOptions: {
-		hadlokas: string;
-		tzeis: string;
-		israel: boolean;
-		stars: string;
-	} | null = null;
+	let savedCustomOptions: CustomOptions | null = loadCustomOptions();
 
 	function getJewishDateValue(): string {
 		const m = jewishMonthEl.value;
@@ -355,29 +360,23 @@ if (typeof document !== "undefined") {
 			israel: customIsraelEl.checked,
 			stars: customStarsEl.value !== "minutes",
 		};
-		localStorage.setItem("jewcal-prefs", JSON.stringify(prefs));
+		storePrefs(prefs);
 	}
 
 	function restorePrefs(): void {
-		try {
-			const saved = JSON.parse(
-				localStorage.getItem("jewcal-prefs") || "null",
-			) as SavedPrefs | null;
-			if (!saved) return;
-			if (saved.city) cityEl.value = saved.city;
-			if (saved.lat) customLatEl.value = saved.lat;
-			if (saved.lon) customLonEl.value = saved.lon;
-			if (saved.tz) customTzEl.value = saved.tz;
-			if (saved.hadlokas) customHadlokasEl.value = saved.hadlokas;
-			if (saved.tzeis) customTzeisEl.value = saved.tzeis;
-			if (typeof saved.israel === "boolean")
-				customIsraelEl.checked = saved.israel;
-			if (typeof saved.stars === "boolean")
-				customStarsEl.value = saved.stars ? "stars" : "minutes";
-			customFieldsEl.classList.toggle("open", cityEl.value === "custom");
-		} catch {
-			// Ignore malformed localStorage data.
-		}
+		const saved = loadPrefs();
+		if (!saved) return;
+		if (saved.city) cityEl.value = saved.city;
+		if (saved.lat) customLatEl.value = saved.lat;
+		if (saved.lon) customLonEl.value = saved.lon;
+		if (saved.tz) customTzEl.value = saved.tz;
+		if (saved.hadlokas) customHadlokasEl.value = saved.hadlokas;
+		if (saved.tzeis) customTzeisEl.value = saved.tzeis;
+		if (typeof saved.israel === "boolean")
+			customIsraelEl.checked = saved.israel;
+		if (typeof saved.stars === "boolean")
+			customStarsEl.value = saved.stars ? "stars" : "minutes";
+		customFieldsEl.classList.toggle("open", cityEl.value === "custom");
 	}
 
 	function updateApiUrlPreview(locOverride?: CityLocation | null): string {
@@ -592,7 +591,7 @@ if (typeof document !== "undefined") {
 		updateApiUrlPreview();
 	});
 	$("reset-btn").addEventListener("click", () => {
-		localStorage.removeItem("jewcal-prefs");
+		clearPrefs();
 		savedCustomOptions = null;
 		previousCity = "jerusalem";
 		cityEl.value = "jerusalem";
@@ -626,6 +625,7 @@ if (typeof document !== "undefined") {
 				israel: customIsraelEl.checked,
 				stars: customStarsEl.value,
 			};
+			saveCustomOptions(savedCustomOptions);
 		}
 		const isCustom = cityEl.value === "custom";
 		previousCity = cityEl.value;
@@ -744,10 +744,9 @@ if (typeof document !== "undefined") {
 		}
 		const label = mode[0].toUpperCase() + mode.slice(1);
 		$("theme-btn").innerHTML = `${THEME_ICONS[mode]}<span>${label}</span>`;
-		localStorage.setItem("jewcal-theme", mode);
+		saveTheme(mode);
 	}
-	const savedTheme =
-		(localStorage.getItem("jewcal-theme") as ThemeMode | null) || "system";
+	const savedTheme = loadTheme();
 	applyTheme(THEMES.includes(savedTheme) ? savedTheme : "system");
 	$("theme-btn").addEventListener("click", () => {
 		const osIsLight = window.matchMedia(
@@ -756,8 +755,7 @@ if (typeof document !== "undefined") {
 		const cycle: ThemeMode[] = osIsLight
 			? ["system", "dark", "light"]
 			: ["system", "light", "dark"];
-		const cur =
-			(localStorage.getItem("jewcal-theme") as ThemeMode | null) || "system";
+		const cur = loadTheme();
 		applyTheme(cycle[(cycle.indexOf(cur) + 1) % cycle.length]);
 	});
 

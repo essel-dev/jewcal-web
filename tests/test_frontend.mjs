@@ -4,10 +4,17 @@ import { describe, it } from "node:test";
 import {
 	buildApiUrl,
 	CITIES,
+	clearPrefs,
 	formatTime,
 	isAfterNightfall,
 	isAppMode,
+	loadCustomOptions,
+	loadPrefs,
+	loadTheme,
+	saveCustomOptions,
+	saveTheme,
 	shiftIsoDate,
+	storePrefs,
 } from "../public/app.js";
 
 describe("buildApiUrl", () => {
@@ -128,5 +135,67 @@ describe("isAfterNightfall", () => {
 			isAfterNightfall("2026-12-27", "2026-12-27", "2026-12-28"),
 			false,
 		);
+	});
+});
+
+describe("storage helpers", () => {
+	function withMockStorage(fn) {
+		const map = new Map();
+		const prev = globalThis.localStorage;
+		globalThis.localStorage = {
+			getItem: (k) => (map.has(k) ? map.get(k) : null),
+			setItem: (k, v) => map.set(k, String(v)),
+			removeItem: (k) => map.delete(k),
+		};
+		try {
+			fn(map);
+		} finally {
+			globalThis.localStorage = prev;
+		}
+	}
+
+	it("round-trips prefs and custom options and clears both on clearPrefs", () => {
+		withMockStorage(() => {
+			assert.equal(loadPrefs(), null);
+			assert.equal(loadCustomOptions(), null);
+
+			storePrefs({ city: "jerusalem", israel: true });
+			saveCustomOptions({
+				hadlokas: "40",
+				tzeis: "72",
+				israel: true,
+				stars: "stars",
+			});
+			assert.deepEqual(loadPrefs(), { city: "jerusalem", israel: true });
+			assert.deepEqual(loadCustomOptions(), {
+				hadlokas: "40",
+				tzeis: "72",
+				israel: true,
+				stars: "stars",
+			});
+
+			clearPrefs();
+			assert.equal(loadPrefs(), null);
+			assert.equal(loadCustomOptions(), null);
+		});
+	});
+
+	it("returns null for malformed JSON in localStorage", () => {
+		withMockStorage((map) => {
+			map.set("jewcal-prefs", "{broken");
+			map.set("jewcal-custom-options", "{broken");
+			assert.equal(loadPrefs(), null);
+			assert.equal(loadCustomOptions(), null);
+		});
+	});
+
+	it("round-trips valid theme modes and falls back on invalid values", () => {
+		withMockStorage((map) => {
+			assert.equal(loadTheme(), "system");
+			saveTheme("dark");
+			assert.equal(loadTheme(), "dark");
+			map.set("jewcal-theme", "neon");
+			assert.equal(loadTheme(), "system");
+		});
 	});
 });
