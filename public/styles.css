@@ -576,6 +576,10 @@ nav a {
 	.zmanim-list {
 		grid-template-columns: repeat(2, 1fr);
 	}
+
+	.zman:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
 }
 
 .zmanim-list {
