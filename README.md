@@ -6,7 +6,6 @@ Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudfl
 
 - **Web App ([jewcal.app](https://jewcal.app)):** Calendar UI with city presets, custom coordinates & timezone, dark/light/system themes, and day navigation.
 - **Free JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cached at the edge.
-- **Full `jewcal` features:** Gregorian ↔ Jewish date conversion, Shabbos & Yom Tov, Issur Melacha, and timezone-aware Zmanim.
 
 ## API Quickstart
 
