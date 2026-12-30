@@ -499,11 +499,10 @@ if (typeof document !== "undefined") {
 			) {
 				badges.push('<span class="badge night">After nightfall</span>');
 			}
-			const events = [data.events.shabbos, data.events.yomtov]
-				.filter(Boolean)
-				.join(", ");
-			if (events) {
-				badges.push(`<span class="badge event">${events}</span>`);
+			for (const event of [data.events.shabbos, data.events.yomtov]) {
+				if (event) {
+					badges.push(`<span class="badge event">${event}</span>`);
+				}
 			}
 			if (data.events.action) {
 				badges.push(`<span class="badge">${data.events.action}</span>`);
