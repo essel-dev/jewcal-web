@@ -469,15 +469,18 @@ if (typeof document !== "undefined") {
 			});
 			$<HTMLButtonElement>("today-btn").disabled =
 				!dateInputEl.value && !getJewishDateValue();
-			const weekday = new Date(
+			const formattedGregorian = new Date(
 				`${jd.gregorian_date}T12:00:00Z`,
-			).toLocaleDateString("en-US", {
+			).toLocaleDateString(undefined, {
 				weekday: "long",
+				day: "numeric",
+				month: "short",
+				year: "numeric",
 				timeZone: "UTC",
 			});
 			$("jewish-date").textContent = `${jd.day} ${jd.month_name} ${jd.year}`;
 			const subParts = [
-				`${weekday}, ${jd.gregorian_date}`,
+				formattedGregorian,
 				data.diaspora ? "Diaspora schedule" : "Israel schedule",
 			];
 			if (loc?.tz) subParts.push(loc.tz.replaceAll("_", " "));
