@@ -8,11 +8,16 @@
       "DOM",
       "DOM.Iterable"
     ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
   "include": [
-    "src/app.ts"
+    "src/app.ts",
+    "tests/test_frontend.ts"
   ]
 }
