@@ -1,5 +1,7 @@
 # Contributing
 
+Bug reports, feature ideas, and questions are always welcome via [GitHub Issues](https://github.com/essel-dev/jewcal-web/issues). This project is open source but maintained solo, so external pull requests are not accepted.
+
 ## Local Development
 
 ### Install
@@ -28,6 +30,7 @@ Install Node.js and [pnpm](https://pnpm.io/) (for `pywrangler`, TypeScript build
 
 ```sh
 pnpm install
+pnpm update --interactive --latest --include-github-actions
 ```
 
 #### Pre-commit
