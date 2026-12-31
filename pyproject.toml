@@ -35,10 +35,10 @@ format = "ruff format"
 test-py = "python -m unittest discover -s tests -v"
 
 # Frontend (TypeScript / JS)
-lint-js = "pnpm exec biome check --write src/app.ts tests/test_frontend.mjs public/styles.css"
+lint-js = "pnpm exec biome check --write src/app.ts tests/test_frontend.ts public/styles.css"
 typecheck = "pnpm exec tsc --noEmit"
 build-js = "pnpm exec esbuild src/app.ts --bundle --format=esm --minify --outfile=public/app.js"
-test-js = "node --test tests/test_frontend.mjs"
+test-js = "node --test tests/test_frontend.ts"
 
 # Combined
 test = ["test-py", "test-js"]
