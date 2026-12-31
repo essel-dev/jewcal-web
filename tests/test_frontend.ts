@@ -12,11 +12,12 @@ import {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	resolveKeyboardShortcut,
 	saveCustomOptions,
 	saveTheme,
 	shiftIsoDate,
 	storePrefs,
-} from "../public/app.js";
+} from "../src/app.ts";
 
 describe("buildApiUrl", () => {
 	it("builds bare /api URL with no params", () => {
@@ -103,12 +104,12 @@ describe("shiftIsoDate", () => {
 
 describe("CITIES", () => {
 	it("has expected Israel and Diaspora defaults", () => {
-		assert.equal(CITIES.jerusalem.israel, true);
-		assert.equal(CITIES.jerusalem.hadlokas, 40);
-		assert.equal(CITIES.telaviv.israel, true);
-		assert.equal(CITIES.telaviv.hadlokas, 20);
-		assert.equal(CITIES.newyork.israel, false);
-		assert.equal(CITIES.newyork.hadlokas, 18);
+		assert.equal(CITIES.jerusalem?.israel, true);
+		assert.equal(CITIES.jerusalem?.hadlokas, 40);
+		assert.equal(CITIES.telaviv?.israel, true);
+		assert.equal(CITIES.telaviv?.hadlokas, 20);
+		assert.equal(CITIES.newyork?.israel, false);
+		assert.equal(CITIES.newyork?.hadlokas, 18);
 		assert.equal(CITIES.none, null);
 	});
 });
@@ -118,6 +119,49 @@ describe("isAppMode", () => {
 		assert.equal(isAppMode("example.app", ""), true);
 		assert.equal(isAppMode("localhost", "?mode=app"), true);
 		assert.equal(isAppMode("localhost", ""), false);
+	});
+});
+
+describe("resolveKeyboardShortcut", () => {
+	it("maps ArrowLeft, ArrowRight, and T/t when no input is focused", () => {
+		assert.equal(resolveKeyboardShortcut({ key: "ArrowLeft" }), "prev");
+		assert.equal(resolveKeyboardShortcut({ key: "ArrowRight" }), "next");
+		assert.equal(resolveKeyboardShortcut({ key: "t" }), "today");
+		assert.equal(resolveKeyboardShortcut({ key: "T" }), "today");
+		assert.equal(resolveKeyboardShortcut({ key: "Enter" }), null);
+	});
+
+	it("ignores shortcuts with modifier keys or focused form controls", () => {
+		assert.equal(resolveKeyboardShortcut({ key: "t", ctrlKey: true }), null);
+		assert.equal(
+			resolveKeyboardShortcut({ key: "ArrowLeft", altKey: true }),
+			null,
+		);
+		assert.equal(
+			resolveKeyboardShortcut({ key: "ArrowRight", metaKey: true }),
+			null,
+		);
+		assert.equal(
+			resolveKeyboardShortcut({
+				key: "t",
+				target: { tagName: "INPUT" } as unknown as EventTarget,
+			}),
+			null,
+		);
+		assert.equal(
+			resolveKeyboardShortcut({
+				key: "ArrowLeft",
+				target: { tagName: "SELECT" } as unknown as EventTarget,
+			}),
+			null,
+		);
+		assert.equal(
+			resolveKeyboardShortcut({
+				key: "ArrowRight",
+				target: { isContentEditable: true } as unknown as EventTarget,
+			}),
+			null,
+		);
 	});
 });
 
@@ -169,13 +213,22 @@ describe("isAfterNightfall", () => {
 });
 
 describe("storage helpers", () => {
-	function withMockStorage(fn) {
-		const map = new Map();
+	function withMockStorage(fn: (map: Map<string, string>) => void): void {
+		const map = new Map<string, string>();
 		const prev = globalThis.localStorage;
 		globalThis.localStorage = {
-			getItem: (k) => (map.has(k) ? map.get(k) : null),
-			setItem: (k, v) => map.set(k, String(v)),
-			removeItem: (k) => map.delete(k),
+			get length() {
+				return map.size;
+			},
+			clear: () => map.clear(),
+			key: (i: number) => [...map.keys()][i] ?? null,
+			getItem: (k: string) => map.get(k) ?? null,
+			setItem: (k: string, v: string) => {
+				map.set(k, String(v));
+			},
+			removeItem: (k: string) => {
+				map.delete(k);
+			},
 		};
 		try {
 			fn(map);

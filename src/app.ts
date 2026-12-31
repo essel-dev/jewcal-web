@@ -9,7 +9,7 @@ import {
 	saveTheme,
 	savePrefs as storePrefs,
 	type ThemeMode,
-} from "./storage.js";
+} from "./storage.ts";
 
 export {
 	clearPrefs,
@@ -203,6 +203,35 @@ export function isAppMode(hostname: string, search = ""): boolean {
 		hostname.endsWith(".app") ||
 		new URLSearchParams(search).get("mode") === "app"
 	);
+}
+
+export type ShortcutAction = "prev" | "next" | "today" | null;
+
+export function resolveKeyboardShortcut(e: {
+	key: string;
+	metaKey?: boolean;
+	ctrlKey?: boolean;
+	altKey?: boolean;
+	target?: EventTarget | null;
+}): ShortcutAction {
+	if (e.metaKey || e.ctrlKey || e.altKey) return null;
+	const target = e.target as {
+		tagName?: string;
+		isContentEditable?: boolean;
+	} | null;
+	const tag = target?.tagName?.toUpperCase();
+	if (
+		tag === "INPUT" ||
+		tag === "TEXTAREA" ||
+		tag === "SELECT" ||
+		target?.isContentEditable
+	) {
+		return null;
+	}
+	if (e.key === "ArrowLeft") return "prev";
+	if (e.key === "ArrowRight") return "next";
+	if (e.key === "t" || e.key === "T") return "today";
+	return null;
 }
 
 if (typeof document !== "undefined") {
@@ -652,6 +681,22 @@ if (typeof document !== "undefined") {
 	$("today-btn").addEventListener("click", goToToday);
 	$("clear-date-btn").addEventListener("click", goToToday);
 	document.querySelector(".brand-title")?.addEventListener("click", goToToday);
+	document.addEventListener("keydown", (e) => {
+		const action = resolveKeyboardShortcut(e);
+		if (action === "prev") {
+			e.preventDefault();
+			shiftDay(-1);
+		} else if (action === "next") {
+			e.preventDefault();
+			shiftDay(1);
+		} else if (
+			action === "today" &&
+			!$<HTMLButtonElement>("today-btn").disabled
+		) {
+			e.preventDefault();
+			goToToday();
+		}
+	});
 	cityEl.addEventListener("change", () => {
 		if (previousCity === "custom") {
 			savedCustomOptions = {
