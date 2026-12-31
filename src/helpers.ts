@@ -1,4 +1,8 @@
-import type { CityLocation } from "./cities.ts";
+import {
+	type CityLocation,
+	DEFAULT_HADLOKAS,
+	DEFAULT_TZEIS,
+} from "./cities.ts";
 
 export interface ApiUrlOptions {
 	origin: string;
@@ -45,10 +49,13 @@ export function buildApiUrl({
 		params.set("lat", String(location.lat));
 		params.set("lon", String(location.lon));
 		params.set("tz", location.tz);
-		if (location.hadlokas !== undefined && location.hadlokas !== 18) {
+		if (
+			location.hadlokas !== undefined &&
+			location.hadlokas !== DEFAULT_HADLOKAS
+		) {
 			params.set("hadlokas_minutes", String(location.hadlokas));
 		}
-		if (location.tzeis !== undefined && location.tzeis !== 72) {
+		if (location.tzeis !== undefined && location.tzeis !== DEFAULT_TZEIS) {
 			params.set("tzeis_minutes", String(location.tzeis));
 		}
 		if (location.useStars === false) {

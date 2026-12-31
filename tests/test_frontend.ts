@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
 	buildApiUrl,
+	buildShareQuery,
 	CITIES,
 	clearPrefs,
 	findNextZmanIndex,
@@ -12,6 +13,7 @@ import {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	parseUrlState,
 	resolveKeyboardShortcut,
 	saveCustomOptions,
 	saveTheme,
@@ -119,6 +121,68 @@ describe("isAppMode", () => {
 		assert.equal(isAppMode("example.app", ""), true);
 		assert.equal(isAppMode("localhost", "?mode=app"), true);
 		assert.equal(isAppMode("localhost", ""), false);
+	});
+});
+
+describe("URL state helpers", () => {
+	it("returns null when no calendar params are present", () => {
+		assert.equal(parseUrlState(""), null);
+		assert.equal(parseUrlState("?mode=app"), null);
+	});
+
+	it("parses preset, dates, and custom coordinates", () => {
+		assert.deepEqual(parseUrlState("?city=antwerp&date=2026-06-19"), {
+			city: "antwerp",
+			date: "2026-06-19",
+		});
+		assert.deepEqual(
+			parseUrlState(
+				"?lat=59.91&lon=10.75&tz=Europe%2FOslo&israel=true&hadlokas=20&tzeis=42&nightfall=minutes",
+			),
+			{
+				city: "custom",
+				lat: "59.91",
+				lon: "10.75",
+				tz: "Europe/Oslo",
+				israel: true,
+				hadlokas: "20",
+				tzeis: "42",
+				nightfall: "minutes",
+			},
+		);
+		assert.deepEqual(parseUrlState("?jewish_date=5787-1-15"), {
+			jewishDate: "5787-1-15",
+		});
+	});
+
+	it("builds minimal share query strings and preserves mode", () => {
+		assert.equal(
+			buildShareQuery({
+				city: "jerusalem",
+				israel: true,
+				hadlokas: "40",
+				tzeis: "72",
+				nightfall: "stars",
+			}),
+			"",
+		);
+		assert.equal(
+			buildShareQuery(
+				{ city: "antwerp", date: "2026-06-19", israel: false },
+				"?mode=app",
+			),
+			"?mode=app&city=antwerp&date=2026-06-19",
+		);
+		assert.equal(
+			buildShareQuery({
+				city: "custom",
+				lat: "59.91",
+				lon: "10.75",
+				tz: "Europe/Oslo",
+				nightfall: "minutes",
+			}),
+			"?lat=59.91&lon=10.75&tz=Europe%2FOslo&nightfall=minutes",
+		);
 	});
 });
 

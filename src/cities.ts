@@ -8,6 +8,7 @@ export interface CityLocation {
 	useStars?: boolean;
 }
 
+export const DEFAULT_CITY = "jerusalem";
 export const DEFAULT_HADLOKAS = 18;
 export const DEFAULT_TZEIS = 72;
 
