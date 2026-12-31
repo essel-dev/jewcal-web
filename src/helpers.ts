@@ -16,14 +16,15 @@ export function formatTime(
 	iso: string | null | undefined,
 	tz = "UTC",
 	includeSeconds = false,
+	hour12 = false,
 ): string | null {
 	if (!iso) return null;
 	const d = new Date(iso);
-	return d.toLocaleTimeString([], {
-		hour: "2-digit",
+	return d.toLocaleTimeString(hour12 ? "en-US" : "en-GB", {
+		hour: hour12 ? "numeric" : "2-digit",
 		minute: "2-digit",
 		...(includeSeconds ? { second: "2-digit" } : {}),
-		hour12: false,
+		hour12,
 		timeZone: tz || "UTC",
 	});
 }

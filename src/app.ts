@@ -22,10 +22,13 @@ import {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	loadTimeFormat,
 	type SavedPrefs,
 	saveCustomOptions,
 	saveTheme,
+	saveTimeFormat,
 	savePrefs as storePrefs,
+	type TimeFormat,
 } from "./storage.ts";
 import { initTheme } from "./theme.ts";
 import { initTimezonePicker } from "./timezone.ts";
@@ -45,13 +48,16 @@ export {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	loadTimeFormat,
 	parseUrlState,
 	resolveKeyboardShortcut,
 	type ShortcutAction,
 	saveCustomOptions,
 	saveTheme,
+	saveTimeFormat,
 	shiftIsoDate,
 	storePrefs,
+	type TimeFormat,
 	type UrlState,
 };
 
@@ -97,6 +103,7 @@ if (typeof document !== "undefined") {
 	const customTzeisEl = $<HTMLInputElement>("custom-tzeis");
 	const customIsraelEl = $<HTMLInputElement>("custom-israel");
 	const customStarsEl = $<HTMLSelectElement>("custom-stars");
+	const timeFormatEl = $<HTMLSelectElement>("time-format");
 	const customFieldsEl = $("custom-fields");
 	const dateInputEl = $<HTMLInputElement>("date-input");
 	const jewishDayEl = $<HTMLInputElement>("jewish-day");
@@ -427,16 +434,17 @@ if (typeof document !== "undefined") {
 				formattedGregorian,
 				data.diaspora ? "Diaspora schedule" : "Israel schedule",
 			];
+			const use12h = timeFormatEl.value === "12h";
 			if (loc?.tz) {
 				const tzLabel = loc.tz.replaceAll("_", " ");
 				if (isLiveToday || jd.gregorian_date === todayInTz) {
-					const nowInTz = new Date().toLocaleTimeString("en-GB", {
-						hour: "2-digit",
-						minute: "2-digit",
-						hour12: false,
-						timeZone: loc.tz,
-					});
-					subParts.push(`${tzLabel} (${nowInTz})`);
+					const nowInTz = formatTime(
+						new Date().toISOString(),
+						loc.tz,
+						false,
+						use12h,
+					);
+					subParts.push(nowInTz ? `${tzLabel} (${nowInTz})` : tzLabel);
 				} else {
 					subParts.push(tzLabel);
 				}
@@ -507,13 +515,15 @@ if (typeof document !== "undefined") {
             </div>
           `;
 						}
-						const full = formatTime(v, tz, true) ?? "";
-						const hm = full.slice(0, 5);
-						const sec = full.slice(5);
+						const full = formatTime(v, tz, true, use12h) ?? "";
+						const match = /^(\d{1,2}:\d{2})(:\d{2})(.*)$/.exec(full);
+						const timeHtml = match
+							? `${match[1]}<span class="zman-sec">${match[2]}${match[3]}</span>`
+							: full;
 						return `
             <div class="zman${nextClass}"${titleAttr}>
               <div class="zman-label"><span>${label}</span>${nextTag}</div>
-              <div class="zman-time">${hm}<span class="zman-sec">${sec}</span></div>
+              <div class="zman-time">${timeHtml}</div>
             </div>
           `;
 					})
@@ -740,6 +750,10 @@ if (typeof document !== "undefined") {
 	};
 	customIsraelEl.addEventListener("change", onCustomToggle);
 	customStarsEl.addEventListener("change", onCustomToggle);
+	timeFormatEl.addEventListener("change", () => {
+		saveTimeFormat(timeFormatEl.value as TimeFormat);
+		void load(true, false);
+	});
 	$("copy-btn").addEventListener("click", async () => {
 		await navigator.clipboard.writeText($("api-url").textContent || "");
 		$("copy-btn").textContent = "Copied!";
@@ -764,6 +778,7 @@ if (typeof document !== "undefined") {
 		}
 	});
 
+	timeFormatEl.value = loadTimeFormat();
 	const initialUrlState = parseUrlState(window.location.search);
 	if (initialUrlState) {
 		applyUrlState(initialUrlState);
