@@ -403,6 +403,16 @@ if (typeof document !== "undefined") {
 		return url;
 	}
 
+	function clearHeroOnError(
+		subtitle = "Check your settings below or click Reset defaults.",
+	): void {
+		currentGregorianDate = null;
+		$("jewish-date").textContent = "Unable to load";
+		$("gregorian-date").textContent = subtitle;
+		$("badges").innerHTML = "";
+		$("zmanim").innerHTML = "";
+	}
+
 	function showError(msg: string): void {
 		const errEl = $("error");
 		errEl.textContent = msg;
@@ -423,11 +433,7 @@ if (typeof document !== "undefined") {
 		if (optionsError || missingCustomCoords) {
 			if (!useLastValidOnError || !lastValidLocation) {
 				showError(optionsError || "Please enter both Latitude and Longitude.");
-				if (!currentGregorianDate) {
-					$("jewish-date").textContent = "Unable to load";
-					$("gregorian-date").textContent =
-						"Check your settings below or click Reset.";
-				}
+				clearHeroOnError();
 				return;
 			}
 			loc = lastValidLocation;
@@ -446,11 +452,7 @@ if (typeof document !== "undefined") {
 			const data = (await res.json()) as ApiResponse;
 			if (!res.ok) {
 				showError(data.error || "Request failed");
-				if (!currentGregorianDate) {
-					$("jewish-date").textContent = "Unable to load";
-					$("gregorian-date").textContent =
-						"Check your settings below or click Reset.";
-				}
+				clearHeroOnError();
 				return;
 			}
 			if (!optionsError && !missingCustomCoords) {
@@ -515,22 +517,39 @@ if (typeof document !== "undefined") {
 				const tzeisMin = loc?.tzeis ?? 72;
 				const hadlokasMin = loc?.hadlokas ?? 18;
 				const tz = loc?.tz ?? "UTC";
-				const items: [string, string | null | undefined][] = [
+				const items: [string, string | null | undefined, string?][] = [
 					["Sunrise", data.zmanim.sunrise],
 					["Plag Hamincha", data.zmanim.plag_hamincha],
 					[`Candles (${hadlokasMin}m)`, data.zmanim.hadlokas_haneiros],
 					["Sunset", data.zmanim.sunset],
-					["Tzeis (3 stars)", data.zmanim.tzeis_hakochavim],
+					[
+						"Tzeis (3 stars)",
+						data.zmanim.tzeis_hakochavim ?? "N/A",
+						data.zmanim.tzeis_hakochavim
+							? undefined
+							: "Sky does not get dark enough (8.5° below horizon) at this latitude and date",
+					],
 					[`Tzeis (${tzeisMin}m)`, data.zmanim.tzeis_minutes],
 				];
 				$("zmanim").innerHTML = items
-					.filter((entry): entry is [string, string] => Boolean(entry[1]))
-					.map(([label, v]) => {
+					.filter((entry): entry is [string, string, string?] =>
+						Boolean(entry[1]),
+					)
+					.map(([label, v, title]) => {
+						const titleAttr = title ? ` title="${title}"` : "";
+						if (v === "N/A") {
+							return `
+            <div class="zman"${titleAttr}>
+              <div class="zman-label">${label}</div>
+              <div class="zman-time">N/A</div>
+            </div>
+          `;
+						}
 						const full = formatTime(v, tz, true) ?? "";
 						const hm = full.slice(0, 5);
 						const sec = full.slice(5);
 						return `
-            <div class="zman">
+            <div class="zman"${titleAttr}>
               <div class="zman-label">${label}</div>
               <div class="zman-time">${hm}<span class="zman-sec">${sec}</span></div>
             </div>
@@ -547,11 +566,7 @@ if (typeof document !== "undefined") {
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err);
 			$("error").textContent = `Could not reach API: ${msg}`;
-			if (!currentGregorianDate) {
-				$("jewish-date").textContent = "Unable to load";
-				$("gregorian-date").textContent =
-					"Check your connection or click Reset.";
-			}
+			clearHeroOnError("Check your connection or click Reset defaults.");
 		} finally {
 			clearTimeout(loadingTimer);
 			$("result-card").classList.remove("loading");
@@ -662,6 +677,20 @@ if (typeof document !== "undefined") {
 			dateInputEl.showPicker?.();
 		} catch {
 			// Ignore on browsers that restrict showPicker().
+		}
+	});
+	dateInputEl.addEventListener("paste", (e) => {
+		const raw = e.clipboardData?.getData("text")?.trim() ?? "";
+		const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(raw);
+		if (!match) return;
+		e.preventDefault();
+		const iso = `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+		dateInputEl.value = iso;
+		if (dateInputEl.value) {
+			clearJewishDate();
+			syncDateEmpty();
+			updateApiUrlPreview();
+			void load();
 		}
 	});
 	dateInputEl.addEventListener("input", syncDateEmpty);

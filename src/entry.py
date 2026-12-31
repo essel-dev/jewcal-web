@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import date, datetime
+from datetime import date
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfoNotFoundError
 
@@ -158,23 +158,8 @@ def handle_api_query(query_string: str) -> tuple[int, dict[str, object], str]:
                 location=location,
                 diaspora=diaspora,
             )
-        payload: dict[str, object] = {
-            **jewcal.to_dict(),
-            "is_erev": jewcal.is_erev(),
-            "is_shabbos": jewcal.is_shabbos(),
-            "is_yomtov": jewcal.is_yomtov(),
-            "is_issur_melacha": jewcal.is_issur_melacha(),
-        }
+        payload = jewcal.to_dict()
         is_explicit_date = bool(date_raw or jewish_date_raw)
-        if location is not None and not is_explicit_date:
-            today_in_tz = datetime.now(tz=location.tzinfo).date()
-            payload["is_issur_melacha_now"] = jewcal.is_issur_melacha_now()
-            payload["is_after_nightfall"] = (
-                jewcal.jewish_date.gregorian_date > today_in_tz
-            )
-        else:
-            payload["is_issur_melacha_now"] = None
-            payload["is_after_nightfall"] = None
     except (ValueError, OverflowError) as exc:
         return 400, {"error": str(exc)}, "no-store"
 

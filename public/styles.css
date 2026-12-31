@@ -263,6 +263,10 @@ nav a {
 	transition: opacity 0.15s ease;
 }
 
+#result-card {
+	min-height: 16.5rem;
+}
+
 .card.loading {
 	opacity: 0.5;
 }
