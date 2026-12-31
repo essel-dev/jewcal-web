@@ -5,6 +5,7 @@ import {
 	buildApiUrl,
 	CITIES,
 	clearPrefs,
+	findNextZmanIndex,
 	formatTime,
 	isAfterNightfall,
 	isAppMode,
@@ -117,6 +118,35 @@ describe("isAppMode", () => {
 		assert.equal(isAppMode("example.app", ""), true);
 		assert.equal(isAppMode("localhost", "?mode=app"), true);
 		assert.equal(isAppMode("localhost", ""), false);
+	});
+});
+
+describe("findNextZmanIndex", () => {
+	const times = [
+		"2026-12-31T06:00:00Z",
+		"2026-12-31T15:00:00Z",
+		"2026-12-31T16:30:00Z",
+		"N/A",
+		"2026-12-31T17:42:00Z",
+	];
+
+	it("returns the first upcoming timestamp and skips N/A", () => {
+		assert.equal(
+			findNextZmanIndex(times, Date.parse("2026-12-31T05:00:00Z")),
+			0,
+		);
+		assert.equal(
+			findNextZmanIndex(times, Date.parse("2026-12-31T15:30:00Z")),
+			2,
+		);
+		assert.equal(
+			findNextZmanIndex(times, Date.parse("2026-12-31T17:00:00Z")),
+			4,
+		);
+		assert.equal(
+			findNextZmanIndex(times, Date.parse("2026-12-31T18:00:00Z")),
+			-1,
+		);
 	});
 });
 

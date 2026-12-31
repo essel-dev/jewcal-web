@@ -176,6 +176,19 @@ export function shiftIsoDate(
 	return d.toISOString().slice(0, 10);
 }
 
+export function findNextZmanIndex(
+	timestamps: (string | null | undefined)[],
+	nowMs = Date.now(),
+): number {
+	for (let i = 0; i < timestamps.length; i++) {
+		const ts = timestamps[i];
+		if (!ts || ts === "N/A") continue;
+		const ms = Date.parse(ts);
+		if (!Number.isNaN(ms) && ms > nowMs) return i;
+	}
+	return -1;
+}
+
 export function isAfterNightfall(
 	returnedDate: string,
 	requestedDate: string,
@@ -531,16 +544,23 @@ if (typeof document !== "undefined") {
 					],
 					[`Tzeis (${tzeisMin}m)`, data.zmanim.tzeis_minutes],
 				];
-				$("zmanim").innerHTML = items
-					.filter((entry): entry is [string, string, string?] =>
-						Boolean(entry[1]),
-					)
-					.map(([label, v, title]) => {
+				const visibleItems = items.filter(
+					(entry): entry is [string, string, string?] => Boolean(entry[1]),
+				);
+				const nextIdx =
+					isLiveToday || jd.gregorian_date === todayInTz
+						? findNextZmanIndex(visibleItems.map(([, v]) => v))
+						: -1;
+				$("zmanim").innerHTML = visibleItems
+					.map(([label, v, title], idx) => {
 						const titleAttr = title ? ` title="${title}"` : "";
+						const nextClass = idx === nextIdx ? " zman-next" : "";
+						const nextTag =
+							idx === nextIdx ? '<span class="zman-next-tag">Next</span>' : "";
 						if (v === "N/A") {
 							return `
-            <div class="zman"${titleAttr}>
-              <div class="zman-label">${label}</div>
+            <div class="zman${nextClass}"${titleAttr}>
+              <div class="zman-label"><span>${label}</span>${nextTag}</div>
               <div class="zman-time">N/A</div>
             </div>
           `;
@@ -549,8 +569,8 @@ if (typeof document !== "undefined") {
 						const hm = full.slice(0, 5);
 						const sec = full.slice(5);
 						return `
-            <div class="zman"${titleAttr}>
-              <div class="zman-label">${label}</div>
+            <div class="zman${nextClass}"${titleAttr}>
+              <div class="zman-label"><span>${label}</span>${nextTag}</div>
               <div class="zman-time">${hm}<span class="zman-sec">${sec}</span></div>
             </div>
           `;
