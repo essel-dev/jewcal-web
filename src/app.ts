@@ -695,6 +695,13 @@ if (typeof document !== "undefined") {
 	$("clear-date-btn").addEventListener("click", goToToday);
 	document.querySelector(".brand-title")?.addEventListener("click", goToToday);
 	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && document.activeElement instanceof HTMLElement) {
+			const tag = document.activeElement.tagName;
+			if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+				document.activeElement.blur();
+				return;
+			}
+		}
 		const action = resolveKeyboardShortcut(e);
 		if (action === "prev") {
 			e.preventDefault();
@@ -948,6 +955,7 @@ if (typeof document !== "undefined") {
 			e.preventDefault();
 			selectTimezone(tzMatches[tzActiveIndex]);
 		} else if (e.key === "Escape") {
+			e.stopPropagation();
 			tzDropdownEl.hidden = true;
 			tzActiveIndex = -1;
 		}
