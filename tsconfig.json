@@ -17,7 +17,7 @@
     "skipLibCheck": true
   },
   "include": [
-    "src/app.ts",
+    "src/**/*.ts",
     "tests/test_frontend.ts"
   ]
 }

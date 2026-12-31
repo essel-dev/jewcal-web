@@ -1,4 +1,21 @@
 import {
+	CITIES,
+	type CityLocation,
+	DEFAULT_HADLOKAS,
+	DEFAULT_TZEIS,
+} from "./cities.ts";
+import {
+	type ApiUrlOptions,
+	buildApiUrl,
+	findNextZmanIndex,
+	formatTime,
+	isAfterNightfall,
+	isAppMode,
+	resolveKeyboardShortcut,
+	type ShortcutAction,
+	shiftIsoDate,
+} from "./helpers.ts";
+import {
 	type CustomOptions,
 	clearPrefs,
 	loadCustomOptions,
@@ -8,36 +25,30 @@ import {
 	saveCustomOptions,
 	saveTheme,
 	savePrefs as storePrefs,
-	type ThemeMode,
 } from "./storage.ts";
+import { initTheme } from "./theme.ts";
+import { initTimezonePicker } from "./timezone.ts";
 
 export {
+	type ApiUrlOptions,
+	buildApiUrl,
+	CITIES,
+	type CityLocation,
 	clearPrefs,
+	findNextZmanIndex,
+	formatTime,
+	isAfterNightfall,
+	isAppMode,
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	resolveKeyboardShortcut,
+	type ShortcutAction,
 	saveCustomOptions,
 	saveTheme,
+	shiftIsoDate,
 	storePrefs,
 };
-
-export interface CityLocation {
-	lat: number | string;
-	lon: number | string;
-	tz: string;
-	israel: boolean;
-	hadlokas?: number;
-	tzeis?: number;
-	useStars?: boolean;
-}
-
-export interface ApiUrlOptions {
-	origin: string;
-	jewishDate?: string;
-	gregorianDate?: string;
-	location?: CityLocation | null;
-	israel?: boolean;
-}
 
 interface ApiResponse {
 	error?: string;
@@ -64,174 +75,6 @@ interface ApiResponse {
 		tzeis_hakochavim?: string | null;
 		tzeis_minutes?: string | null;
 	};
-}
-
-const DEFAULT_HADLOKAS = 18;
-const DEFAULT_TZEIS = 72;
-
-export const CITIES: Record<string, CityLocation | null> = {
-	jerusalem: {
-		lat: 31.76904,
-		lon: 35.21633,
-		tz: "Asia/Jerusalem",
-		israel: true,
-		hadlokas: 40,
-	},
-	telaviv: {
-		lat: 32.0853,
-		lon: 34.78177,
-		tz: "Asia/Jerusalem",
-		israel: true,
-		hadlokas: 20,
-	},
-	newyork: {
-		lat: 40.71278,
-		lon: -74.00597,
-		tz: "America/New_York",
-		israel: false,
-		hadlokas: 18,
-	},
-	london: {
-		lat: 51.50722,
-		lon: -0.1275,
-		tz: "Europe/London",
-		israel: false,
-		hadlokas: 18,
-	},
-	antwerp: {
-		lat: 51.21945,
-		lon: 4.40246,
-		tz: "Europe/Brussels",
-		israel: false,
-		hadlokas: 18,
-	},
-	losangeles: {
-		lat: 34.05223,
-		lon: -118.24368,
-		tz: "America/Los_Angeles",
-		israel: false,
-		hadlokas: 18,
-	},
-	none: null,
-};
-
-export function formatTime(
-	iso: string | null | undefined,
-	tz = "UTC",
-	includeSeconds = false,
-): string | null {
-	if (!iso) return null;
-	const d = new Date(iso);
-	return d.toLocaleTimeString([], {
-		hour: "2-digit",
-		minute: "2-digit",
-		...(includeSeconds ? { second: "2-digit" } : {}),
-		hour12: false,
-		timeZone: tz || "UTC",
-	});
-}
-
-export function buildApiUrl({
-	origin,
-	jewishDate = "",
-	gregorianDate = "",
-	location = null,
-	israel = false,
-}: ApiUrlOptions): string {
-	const params = new URLSearchParams();
-	const jewish = jewishDate.trim();
-	if (jewish) {
-		params.set("jewish_date", jewish);
-	} else if (gregorianDate) {
-		params.set("date", gregorianDate);
-	}
-	if (location ? location.israel : israel) {
-		params.set("israel", "true");
-	}
-	if (location) {
-		params.set("lat", String(location.lat));
-		params.set("lon", String(location.lon));
-		params.set("tz", location.tz);
-		if (location.hadlokas !== undefined && location.hadlokas !== 18) {
-			params.set("hadlokas_minutes", String(location.hadlokas));
-		}
-		if (location.tzeis !== undefined && location.tzeis !== 72) {
-			params.set("tzeis_minutes", String(location.tzeis));
-		}
-		if (location.useStars === false) {
-			params.set("use_tzeis_hakochavim", "false");
-		}
-	}
-	const qs = params.toString();
-	return `${origin}/api${qs ? `?${qs}` : ""}`;
-}
-
-export function shiftIsoDate(
-	isoDate: string | null,
-	deltaDays: number,
-): string | null {
-	if (!isoDate) return null;
-	const d = new Date(`${isoDate}T12:00:00Z`);
-	d.setUTCDate(d.getUTCDate() + deltaDays);
-	return d.toISOString().slice(0, 10);
-}
-
-export function findNextZmanIndex(
-	timestamps: (string | null | undefined)[],
-	nowMs = Date.now(),
-): number {
-	for (let i = 0; i < timestamps.length; i++) {
-		const ts = timestamps[i];
-		if (!ts || ts === "N/A") continue;
-		const ms = Date.parse(ts);
-		if (!Number.isNaN(ms) && ms > nowMs) return i;
-	}
-	return -1;
-}
-
-export function isAfterNightfall(
-	returnedDate: string,
-	requestedDate: string,
-	todayInTz: string,
-): boolean {
-	const reference = requestedDate || todayInTz;
-	return Boolean(returnedDate && reference && returnedDate > reference);
-}
-
-export function isAppMode(hostname: string, search = ""): boolean {
-	return (
-		hostname.endsWith(".app") ||
-		new URLSearchParams(search).get("mode") === "app"
-	);
-}
-
-export type ShortcutAction = "prev" | "next" | "today" | null;
-
-export function resolveKeyboardShortcut(e: {
-	key: string;
-	metaKey?: boolean;
-	ctrlKey?: boolean;
-	altKey?: boolean;
-	target?: EventTarget | null;
-}): ShortcutAction {
-	if (e.metaKey || e.ctrlKey || e.altKey) return null;
-	const target = e.target as {
-		tagName?: string;
-		isContentEditable?: boolean;
-	} | null;
-	const tag = target?.tagName?.toUpperCase();
-	if (
-		tag === "INPUT" ||
-		tag === "TEXTAREA" ||
-		tag === "SELECT" ||
-		target?.isContentEditable
-	) {
-		return null;
-	}
-	if (e.key === "ArrowLeft") return "prev";
-	if (e.key === "ArrowRight") return "next";
-	if (e.key === "t" || e.key === "T") return "today";
-	return null;
 }
 
 if (typeof document !== "undefined") {
@@ -842,133 +685,19 @@ if (typeof document !== "undefined") {
 		}, 1500);
 	});
 
-	const THEMES: ThemeMode[] = ["system", "light", "dark"];
-	const THEME_ICONS: Record<ThemeMode, string> = {
-		system:
-			'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>',
-		light:
-			'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
-		dark: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-	};
-	const THEME_LABELS: Record<ThemeMode, string> = {
-		system: "Auto",
-		light: "Light",
-		dark: "Dark",
-	};
-	function applyTheme(mode: ThemeMode): void {
-		if (mode === "system") {
-			document.documentElement.removeAttribute("data-theme");
-		} else {
-			document.documentElement.setAttribute("data-theme", mode);
-		}
-		$("theme-btn").innerHTML =
-			`${THEME_ICONS[mode]}<span>${THEME_LABELS[mode]}</span>`;
-		saveTheme(mode);
-	}
-	const savedTheme = loadTheme();
-	applyTheme(THEMES.includes(savedTheme) ? savedTheme : "system");
-	$("theme-btn").addEventListener("click", () => {
-		const osIsLight = window.matchMedia(
-			"(prefers-color-scheme: light)",
-		).matches;
-		const cycle: ThemeMode[] = osIsLight
-			? ["system", "dark", "light"]
-			: ["system", "light", "dark"];
-		const cur = loadTheme();
-		applyTheme(cycle[(cycle.indexOf(cur) + 1) % cycle.length]);
-	});
+	initTheme($("theme-btn"));
 
 	if (isAppMode(window.location.hostname, window.location.search)) {
 		document.documentElement.classList.add("app-mode");
 	}
 
-	const allTimezones =
-		typeof Intl.supportedValuesOf === "function"
-			? Intl.supportedValuesOf("timeZone")
-			: [];
-	const tzDropdownEl = $("tz-dropdown");
-	let tzMatches: string[] = [];
-	let tzActiveIndex = -1;
-
-	function selectTimezone(tz: string): void {
-		customTzEl.value = tz;
-		tzDropdownEl.hidden = true;
-		tzActiveIndex = -1;
-		updateApiUrlPreview();
-		if (customLatEl.value.trim() && customLonEl.value.trim()) {
-			void load();
-		}
-	}
-
-	function updateTzActiveItem(): void {
-		const items = tzDropdownEl.querySelectorAll("li");
-		items.forEach((li, i) => {
-			li.classList.toggle("active", i === tzActiveIndex);
-			if (i === tzActiveIndex) li.scrollIntoView({ block: "nearest" });
-		});
-	}
-
-	function renderTzDropdown(): void {
-		const q = customTzEl.value.trim().toLowerCase();
-		tzMatches = (
-			q
-				? allTimezones.filter((tz) => tz.toLowerCase().includes(q))
-				: allTimezones
-		).slice(0, 15);
-		if (
-			!tzMatches.length ||
-			(tzMatches.length === 1 && tzMatches[0] === customTzEl.value.trim())
-		) {
-			tzDropdownEl.hidden = true;
-			tzActiveIndex = -1;
-			return;
-		}
-		tzActiveIndex = q ? 0 : -1;
-		tzDropdownEl.innerHTML = tzMatches
-			.map(
-				(tz, i) =>
-					`<li class="${i === tzActiveIndex ? "active" : ""}">${tz}</li>`,
-			)
-			.join("");
-		tzDropdownEl.hidden = false;
-	}
-
 	for (const el of [customLatEl, customLonEl]) {
 		el.addEventListener("focus", () => el.select());
 	}
-	customTzEl.addEventListener("focus", () => {
-		customTzEl.select();
-		renderTzDropdown();
-	});
-	customTzEl.addEventListener("input", renderTzDropdown);
-	customTzEl.addEventListener("keydown", (e) => {
-		if (tzDropdownEl.hidden || !tzMatches.length) return;
-		if (e.key === "ArrowDown") {
-			e.preventDefault();
-			tzActiveIndex = (tzActiveIndex + 1) % tzMatches.length;
-			updateTzActiveItem();
-		} else if (e.key === "ArrowUp") {
-			e.preventDefault();
-			tzActiveIndex = (tzActiveIndex - 1 + tzMatches.length) % tzMatches.length;
-			updateTzActiveItem();
-		} else if (e.key === "Enter" && tzActiveIndex >= 0) {
-			e.preventDefault();
-			selectTimezone(tzMatches[tzActiveIndex]);
-		} else if (e.key === "Escape") {
-			e.stopPropagation();
-			tzDropdownEl.hidden = true;
-			tzActiveIndex = -1;
-		}
-	});
-	customTzEl.addEventListener("blur", () => {
-		tzDropdownEl.hidden = true;
-		tzActiveIndex = -1;
-	});
-	tzDropdownEl.addEventListener("mousedown", (e) => {
-		const target = e.target as HTMLElement | null;
-		if (target?.tagName === "LI" && target.textContent) {
-			e.preventDefault();
-			selectTimezone(target.textContent);
+	initTimezonePicker(customTzEl, $("tz-dropdown"), () => {
+		updateApiUrlPreview();
+		if (customLatEl.value.trim() && customLonEl.value.trim()) {
+			void load();
 		}
 	});
 
