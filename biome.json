@@ -1,0 +1,10 @@
+{
+	"files": {
+		"includes": ["src/**", "tests/**", "public/styles.css", "public/index.html"]
+	},
+	"html": {
+		"formatter": {
+			"enabled": true
+		}
+	}
+}
