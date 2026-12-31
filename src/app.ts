@@ -527,7 +527,20 @@ if (typeof document !== "undefined") {
 				formattedGregorian,
 				data.diaspora ? "Diaspora schedule" : "Israel schedule",
 			];
-			if (loc?.tz) subParts.push(loc.tz.replaceAll("_", " "));
+			if (loc?.tz) {
+				const tzLabel = loc.tz.replaceAll("_", " ");
+				if (isLiveToday || jd.gregorian_date === todayInTz) {
+					const nowInTz = new Date().toLocaleTimeString("en-GB", {
+						hour: "2-digit",
+						minute: "2-digit",
+						hour12: false,
+						timeZone: loc.tz,
+					});
+					subParts.push(`${tzLabel} (${nowInTz})`);
+				} else {
+					subParts.push(tzLabel);
+				}
+			}
 			$("gregorian-date").innerHTML = subParts
 				.map((part) => `<span>${part}</span>`)
 				.join('<span class="sep" aria-hidden="true">·</span>');
