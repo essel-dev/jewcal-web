@@ -1,6 +1,7 @@
 import {
 	CITIES,
 	type CityLocation,
+	DEFAULT_CITY,
 	DEFAULT_HADLOKAS,
 	DEFAULT_TZEIS,
 } from "./cities.ts";
@@ -28,10 +29,12 @@ import {
 } from "./storage.ts";
 import { initTheme } from "./theme.ts";
 import { initTimezonePicker } from "./timezone.ts";
+import { buildShareQuery, parseUrlState, type UrlState } from "./url-state.ts";
 
 export {
 	type ApiUrlOptions,
 	buildApiUrl,
+	buildShareQuery,
 	CITIES,
 	type CityLocation,
 	clearPrefs,
@@ -42,12 +45,14 @@ export {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	parseUrlState,
 	resolveKeyboardShortcut,
 	type ShortcutAction,
 	saveCustomOptions,
 	saveTheme,
 	shiftIsoDate,
 	storePrefs,
+	type UrlState,
 };
 
 interface ApiResponse {
@@ -109,7 +114,7 @@ if (typeof document !== "undefined") {
 	let currentGregorianDate: string | null = null;
 	let currentJewishYear: number | null = null;
 	let lastValidLocation: CityLocation | null = null;
-	let previousCity = "jerusalem";
+	let previousCity = DEFAULT_CITY;
 	let savedCustomOptions: CustomOptions | null = loadCustomOptions();
 
 	function getJewishDateValue(): string {
@@ -264,6 +269,54 @@ if (typeof document !== "undefined") {
 		customFieldsEl.classList.toggle("open", cityEl.value === "custom");
 	}
 
+	function applyUrlState(state: UrlState): void {
+		const city = state.city ?? DEFAULT_CITY;
+		cityEl.value = city;
+		if (city !== "custom") applyPresetOptions(city);
+		if (state.lat) customLatEl.value = state.lat;
+		if (state.lon) customLonEl.value = state.lon;
+		if (state.tz) customTzEl.value = state.tz;
+		if (state.hadlokas) customHadlokasEl.value = state.hadlokas;
+		if (state.tzeis) customTzeisEl.value = state.tzeis;
+		if (typeof state.israel === "boolean")
+			customIsraelEl.checked = state.israel;
+		if (state.nightfall) customStarsEl.value = state.nightfall;
+		if (state.jewishDate) {
+			const parts = state.jewishDate.split("-");
+			if (parts.length === 3) {
+				jewishYearEl.value = parts[0];
+				jewishMonthEl.value = parts[1];
+				jewishDayEl.value = parts[2];
+				syncMonthEmpty();
+			}
+		} else if (state.date) {
+			dateInputEl.value = state.date;
+		}
+		customFieldsEl.classList.toggle("open", cityEl.value === "custom");
+	}
+
+	function syncUrl(): void {
+		const qs = buildShareQuery(
+			{
+				city: cityEl.value,
+				date: dateInputEl.value || undefined,
+				jewishDate: getJewishDateValue() || undefined,
+				lat: customLatEl.value.trim() || undefined,
+				lon: customLonEl.value.trim() || undefined,
+				tz: customTzEl.value.trim() || undefined,
+				israel: customIsraelEl.checked,
+				hadlokas: customHadlokasEl.value.trim() || undefined,
+				tzeis: customTzeisEl.value.trim() || undefined,
+				nightfall: customStarsEl.value === "minutes" ? "minutes" : "stars",
+			},
+			window.location.search,
+		);
+		const nextUrl = `${window.location.pathname}${qs}`;
+		if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+			window.history.replaceState(null, "", nextUrl);
+		}
+	}
+
 	function updateApiUrlPreview(locOverride?: CityLocation | null): string {
 		let location = locOverride;
 		if (location === undefined) {
@@ -304,7 +357,10 @@ if (typeof document !== "undefined") {
 		errEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 	}
 
-	async function load(useLastValidOnError = false): Promise<void> {
+	async function load(
+		useLastValidOnError = false,
+		persist = true,
+	): Promise<void> {
 		if (hasPartialJewishDate()) {
 			showError("Please select a Month for the Jewish date.");
 			return;
@@ -342,7 +398,8 @@ if (typeof document !== "undefined") {
 			}
 			if (!optionsError && !missingCustomCoords) {
 				lastValidLocation = loc;
-				savePrefs();
+				if (persist) savePrefs();
+				syncUrl();
 			}
 			const jd = data.jewish_date;
 			currentGregorianDate = jd.gregorian_date;
@@ -513,12 +570,12 @@ if (typeof document !== "undefined") {
 	$("reset-btn").addEventListener("click", () => {
 		clearPrefs();
 		savedCustomOptions = null;
-		previousCity = "jerusalem";
-		cityEl.value = "jerusalem";
+		previousCity = DEFAULT_CITY;
+		cityEl.value = DEFAULT_CITY;
 		customLatEl.value = "";
 		customLonEl.value = "";
 		customTzEl.value = "";
-		applyPresetOptions("jerusalem");
+		applyPresetOptions(DEFAULT_CITY);
 		customFieldsEl.classList.remove("open");
 		syncZmanimDisabled();
 		dateInputEl.value = "";
@@ -701,11 +758,16 @@ if (typeof document !== "undefined") {
 		}
 	});
 
-	restorePrefs();
+	const initialUrlState = parseUrlState(window.location.search);
+	if (initialUrlState) {
+		applyUrlState(initialUrlState);
+	} else {
+		restorePrefs();
+	}
 	previousCity = cityEl.value;
 	syncDateEmpty();
 	syncOptionPlaceholders();
 	syncZmanimDisabled();
 	syncTzeisOptionLabel();
-	void load();
+	void load(false, !initialUrlState);
 }
