@@ -189,10 +189,11 @@ header {
 }
 
 .brand-title {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
 	gap: 0.55rem;
-	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
 }
 
 .brand-logo {
@@ -593,6 +594,13 @@ nav a {
 	}
 }
 
+.zmanim-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+	gap: 0.6rem;
+	margin-top: 1rem;
+}
+
 @media (max-width: 480px) {
 	.hero-date {
 		font-size: 1.85rem;
@@ -605,13 +613,6 @@ nav a {
 	.zman:last-child:nth-child(odd) {
 		grid-column: 1 / -1;
 	}
-}
-
-.zmanim-list {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-	gap: 0.6rem;
-	margin-top: 1rem;
 }
 
 .zman {

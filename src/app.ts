@@ -593,7 +593,13 @@ if (typeof document !== "undefined") {
 	}
 	$("today-btn").addEventListener("click", goToToday);
 	$("clear-date-btn").addEventListener("click", goToToday);
-	document.querySelector(".brand-title")?.addEventListener("click", goToToday);
+	document.querySelector(".brand-title")?.addEventListener("click", (e) => {
+		const me = e as MouseEvent;
+		if (me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || me.button !== 0)
+			return;
+		e.preventDefault();
+		goToToday();
+	});
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape" && document.activeElement instanceof HTMLElement) {
 			const tag = document.activeElement.tagName;
