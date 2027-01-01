@@ -13,10 +13,12 @@ import {
 	loadCustomOptions,
 	loadPrefs,
 	loadTheme,
+	loadTimeFormat,
 	parseUrlState,
 	resolveKeyboardShortcut,
 	saveCustomOptions,
 	saveTheme,
+	saveTimeFormat,
 	shiftIsoDate,
 	storePrefs,
 } from "../src/app.ts";
@@ -90,6 +92,10 @@ describe("formatTime", () => {
 		assert.equal(
 			formatTime("2024-05-31T16:00:45Z", "Asia/Jerusalem", true),
 			"19:00:45",
+		);
+		assert.equal(
+			formatTime("2024-05-31T16:00:45Z", "Asia/Jerusalem", true, true),
+			"7:00:45 PM",
 		);
 	});
 });
@@ -343,6 +349,16 @@ describe("storage helpers", () => {
 			assert.equal(loadTheme(), "dark");
 			map.set("jewcal-theme", "neon");
 			assert.equal(loadTheme(), "system");
+		});
+	});
+
+	it("round-trips valid time formats and falls back on invalid values", () => {
+		withMockStorage((map) => {
+			assert.equal(loadTimeFormat(), "24h");
+			saveTimeFormat("12h");
+			assert.equal(loadTimeFormat(), "12h");
+			map.set("jewcal-time-format", "99h");
+			assert.equal(loadTimeFormat(), "24h");
 		});
 	});
 });

@@ -1,6 +1,7 @@
 /** localStorage helpers for JewCal preferences, custom options, and theme. */
 
 export type ThemeMode = "system" | "light" | "dark";
+export type TimeFormat = "24h" | "12h";
 
 export interface SavedPrefs {
 	city?: string;
@@ -23,6 +24,7 @@ export interface CustomOptions {
 const PREFS_KEY = "jewcal-prefs";
 const CUSTOM_OPTIONS_KEY = "jewcal-custom-options";
 const THEME_KEY = "jewcal-theme";
+const TIME_FORMAT_KEY = "jewcal-time-format";
 
 function safeGet(key: string): string | null {
 	try {
@@ -91,4 +93,14 @@ export function loadTheme(fallback: ThemeMode = "system"): ThemeMode {
 
 export function saveTheme(mode: ThemeMode): void {
 	safeSet(THEME_KEY, mode);
+}
+
+export function loadTimeFormat(fallback: TimeFormat = "24h"): TimeFormat {
+	const raw = safeGet(TIME_FORMAT_KEY);
+	if (raw === "24h" || raw === "12h") return raw;
+	return fallback;
+}
+
+export function saveTimeFormat(fmt: TimeFormat): void {
+	safeSet(TIME_FORMAT_KEY, fmt);
 }
