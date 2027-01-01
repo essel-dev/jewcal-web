@@ -61,14 +61,14 @@ wheels = [
 
 [[package]]
 name = "jewcal"
-version = "1.3.0"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "astral" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ee/07/185b428ae41fcb092de8b48034155021e93ff490eb70d0f2ead1db33e29f/jewcal-1.3.0.tar.gz", hash = "sha256:6bec02c9a73276582f0f30242ccc574c8b76cd31ca79efd3002d9ce0882dbc23", size = 20699, upload-time = "2026-12-31T10:30:37.177Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/da/f5/f2029cc70e65a844f146b07e5040f1592661abf3a20b1a05e18e8f7d5b18/jewcal-1.4.0.tar.gz", hash = "sha256:a3fc259bbcb6b0d26e4dea78fab5bbe4ad34850fd4a8ac697e9764e83fd8a555", size = 21331, upload-time = "2027-01-01T11:33:42.57Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/fa/f80591d5cef0e310ee89e876b7893abbbdc246b665d7ad237d5fdd426608/jewcal-1.3.0-py3-none-any.whl", hash = "sha256:30842ecdc307f7525f9e8c00ca15a0450187b8648d55eb9039364328e92647a9", size = 20875, upload-time = "2026-12-31T10:30:36.102Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/25/92d3157c68369f04fe0cdb19f62a541c17c620e90d3b68f5cf0b92a7116c/jewcal-1.4.0-py3-none-any.whl", hash = "sha256:3cce5c9d25b5f9cc8ad3ae2a5f4a708e86ec98b9a0a3b5f9f1ac1e7c2b7bcd8e", size = 21451, upload-time = "2027-01-01T11:33:41.521Z" },
 ]
 
 [[package]]
@@ -91,7 +91,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "jewcal", specifier = ">=1.3.0" },
+    { name = "jewcal", specifier = ">=1.4.0" },
     { name = "tzdata" },
 ]
 
