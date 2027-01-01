@@ -1,11 +1,11 @@
 # <img src="public/favicon.svg" alt="" width="28" align="absmiddle"> jewcal-web
 
-Web app and JSON API for the Jewish (Hebrew) calendar with date conversion, Shabbos, Yom Tov, Issur Melacha, and Zmanim for Israel and the Diaspora.
+Web app and JSON API for the Jewish (Hebrew) calendar — date conversion, Shabbos & Yom Tov, Issur Melacha, and core Shabbos/Yom Tov zmanim (sunrise, Plag Hamincha, candle lighting, sunset, Tzeis) for Israel and the Diaspora.
 
-Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers.
+Powered by [`jewcal`](https://github.com/essel-dev/jewcal) and hosted on Cloudflare Workers. For offline or high-volume automation, use the `jewcal` Python library directly.
 
-- **Web App ([jewcal.app](https://jewcal.app)):** Calendar UI with city presets, custom coordinates & timezone, dark/light/system themes, and day navigation.
-- **Public, open-source JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cacheable (`60s` for today, `24h` for explicit dates).
+- **Web App ([jewcal.app](https://jewcal.app)):** Interactive lookup with city presets, custom coordinates & timezone, shareable URLs, keyboard navigation, 12h/24h time format, and auto/light/dark themes.
+- **JSON API ([jewcal.dev](https://jewcal.dev)):** Interactive URL builder & docs, no API key required, CORS-enabled, and cacheable (`60s` for today, `24h` for explicit dates).
 
 ## API Quickstart
 
@@ -78,6 +78,4 @@ curl "https://jewcal.dev/api?date=2024-05-31&israel=true&lat=31.76904&lon=35.216
 - [jewcal](https://github.com/essel-dev/jewcal) — Core Python Library & CLI
 - [JewCal Documentation](https://docs.jewcal.dev/)
 
-## License
-
-MIT License — see [LICENSE](LICENSE).
+*Zmanim are astronomical calculations; consult your local authority for halachic observance.*
